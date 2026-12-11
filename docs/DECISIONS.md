@@ -108,6 +108,13 @@ Decision: PHP 8.5 with Symfony 7.4 LTS, started from `symfony/skeleton` in `back
 Why: It is the stack the team works with, so the interview is about the same tools. LTS is supported until 11/2029 and has the most documentation and examples, for me and for agents. The minimal skeleton keeps every file explainable.
 Rejected: Node.js with Hono (allowed only if PHP is not an option). Symfony 8.2 (shorter support, fewer examples). The `webapp` skeleton and API Platform (much code and magic I could not defend line by line).
 
+### 1.2 Docker: one FrankenPHP container and PostgreSQL 18
+
+Context: The brief requires `docker compose up` to start the backend and its database.
+Decision: `compose.yaml` in the repository root with two services. `backend` is FrankenPHP with PHP 8.5, serving plain HTTP on port 8000. `database` is PostgreSQL 18, and the backend starts only once the database reports ready. The backend source is mounted into the container, and the entrypoint runs `composer install` on every start. The database credentials are written in `compose.yaml`.
+Why: FrankenPHP is the web server and PHP in one process, so there is one container instead of nginx plus PHP-FPM. PostgreSQL has the transactions and row locks the todo keys will need, and the team uses it. The mount makes code changes apply without rebuilding, and `composer install` on start makes a fresh clone work with no extra step. HTTP is enough locally and keeps cookies simple. The credentials only protect a database that exists on the developer's machine.
+Rejected: nginx with PHP-FPM (two containers to configure). The `dunglas/symfony-docker` template (much configuration I would not use or could not explain). A production image with the code built in (the brief asks only for local development).
+
 ## Open
 
 - Text color `#7A869A` has a contrast of 3.68:1 on white, below WCAG AA (4.5:1). Decide in step 11.

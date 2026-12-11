@@ -5,26 +5,28 @@
 A full-stack todo app built as the Omnetic entry task. Users register, log in and manage their own
 todos. Every todo gets a Jira-like key such as `ZEN00001` that is never reused.
 
-**Status: work in progress.** The frontend scaffold runs, the backend is not built yet.
+**Status: work in progress.** The frontend scaffold runs. The backend runs in Docker but has no endpoints yet.
 Progress is tracked in [docs/PLAN.md](./docs/PLAN.md).
 
 ## Stack
 
 - **Frontend:** React 19, Vite, TypeScript, Jest
-- **Backend (planned):** PHP, Symfony, PostgreSQL, Docker
+- **Backend:** PHP 8.5, Symfony 7.4, PostgreSQL 18, FrankenPHP, Docker
 
 ## Requirements
 
-- Node.js 18, 20 or 22+ with npm
+- Docker with Compose (backend and database)
+- Node.js 18, 20 or 22+ with npm (frontend)
 
 ## Run locally
 
 ```bash
+docker compose up   # backend on http://localhost:8000, with PostgreSQL
 npm install
-npm start
+npm start           # frontend on http://localhost:5173
 ```
 
-The app runs on http://localhost:5173.
+The first `docker compose up` builds the image and installs PHP dependencies, which takes a few minutes.
 
 ## Test and check
 

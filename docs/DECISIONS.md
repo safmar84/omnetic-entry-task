@@ -195,6 +195,13 @@ Decision: A session unused for 60 minutes ends (`app.session.idle_timeout` in `c
 Why: An explicit, tested limit instead of one that depends on `php.ini` and chance. An hour covers a normal working session without leaving an unattended browser logged in for long.
 Verified: a unit test for the listener, and in the browser: after the session was removed on the server, the next action led to the login page and logging in again worked.
 
+### 3.7 Keep the design's grey text despite its contrast
+
+Context: The tertiary text color `#7A869A` from `tokens.ts` and the prototype has a contrast of 3.68:1 on white, below the 4.5:1 that WCAG AA asks for normal text. It is used for dates, todo keys, descriptions in the list, completed todos and "No description.".
+Decision: Keep the color as designed and list the issue as a next step.
+Why: The color is part of the design hand-off; changing it alone would be an unagreed deviation from the prototype. The right fix is a darker shade (for example `#5F6B7E`, about 5.3:1) agreed with design and changed once in the tokens.
+Rejected: Darkening the token without asking design.
+
 ## Step 4: Submission
 
 ### 4.1 Agent setup: own rules instead of public skills
@@ -203,7 +210,3 @@ Context: The job ad asks to see my agentic setup: agent configs, `AGENTS.md`, ev
 Decision: No public skills. The setup grew with the project instead: `AGENTS.md` with working rules taken from how I work, rules scoped to `backend/` and `src/` in `.claude/rules/` that record only decisions made here, tests and checks as the feedback loop, and this decision log. Three project skills were planned (`add-endpoint`, `add-feature-slice`, `check-against-prototype`) and moved to "What I would do next" because of the deadline.
 Why: The ad asks for my setup, not someone else's; downloaded skills show nothing about how I work, and other candidates can download the same ones. They are long, fill the agent's context with rules I did not choose and could not defend in the interview, and age quickly with fast-moving libraries, where reading the current documentation serves the agent better. Rules written from real decisions stay short, and each of them has a reason in this file.
 Rejected: Generic React, PHP or Symfony skills from the internet.
-
-## Open
-
-- Text color `#7A869A` has a contrast of 3.68:1 on white, below WCAG AA (4.5:1). Decide in step 11.

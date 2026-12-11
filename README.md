@@ -80,6 +80,8 @@ requires and cut the rest. In order of value:
 6. **CSRF token** on top of SameSite cookies (see decision 2.2).
 7. **Agent skills** for repeated work: adding an endpoint, adding a feature slice, comparing a
    screen with the prototype.
+8. **Text contrast:** the grey text from the design (`#7A869A`) is below WCAG AA; agree a darker
+   shade with design (see decision 3.7).
 
 ## Project documents
 

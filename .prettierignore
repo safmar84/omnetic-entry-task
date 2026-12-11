@@ -47,3 +47,6 @@ Thumbs.db
 .eslintcache
 /.eslintcache
 prototype
+
+# backend has its own tooling (PHPStan, PHPUnit)
+/backend

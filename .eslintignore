@@ -50,3 +50,6 @@ Thumbs.db
 *.generated.stories.tsx
 
 prototype
+
+# backend has its own tooling (PHPStan, PHPUnit)
+/backend

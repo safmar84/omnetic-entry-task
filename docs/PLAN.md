@@ -27,7 +27,7 @@ matching [DECISIONS.md](./DECISIONS.md).
 
 ### Finish
 
-- [ ] **4. Submission** (in progress)
+- [x] **4. Submission**
   - README, decisions, check on a clean clone.
   - Done when: the submission checklist in `README.md` passes.
 

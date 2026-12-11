@@ -2,7 +2,7 @@
 
 Work is split into small steps. Each step is reviewed and discussed before it is committed.
 Commit subjects end with the number of the decision they implement (for example `[1.3]`),
-matching `DECISIONS.md`.
+matching [DECISIONS.md](./DECISIONS.md).
 
 ## Steps
 

@@ -43,7 +43,7 @@ The OpenAPI schema will be added in step 9 of the plan.
 ## Project documents
 
 - [docs/PLAN.md](./docs/PLAN.md) - steps and their completion criteria
-- [DECISIONS.md](./DECISIONS.md) - why the project looks the way it does
+- [docs/DECISIONS.md](./docs/DECISIONS.md) - why the project looks the way it does
 - [AGENTS.md](./AGENTS.md) - instructions for AI coding agents
 - [prototype/index.html](./prototype/index.html) - the target UI, open it in a browser
 

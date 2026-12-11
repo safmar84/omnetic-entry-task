@@ -88,6 +88,17 @@ Decision: The top of the README describes the app: what it does, its current sta
 Why: A reviewer opens the README first and should find the app, not the task. Keeping the brief in place shows what was asked next to what was built.
 Rejected: Moving the brief to a separate file, which would hide it from the reviewer.
 
+### 0.14 Project documents live in `docs/`
+
+Decision: `DECISIONS.md` moved next to `PLAN.md` in `docs/`. The root keeps only files that tools or conventions expect there: `README.md`, `AGENTS.md`, `LICENSE` and configuration.
+Why: Both documents describe how the work is done, so they belong together, and the root stays easy to scan.
+
+### 0.15 The agent commits after approval
+
+Context: Copying every commit command into the terminal by hand was slow.
+Decision: The agent prepares the change and the commit messages, I review them, and the agent commits after my approval. Pushing stays with me.
+Why: Same review, less manual work. Pushing needs my SSH key, which the agent should not have.
+
 ## Open
 
 - Text color `#7A869A` has a contrast of 3.68:1 on white, below WCAG AA (4.5:1). Decide in step 11.

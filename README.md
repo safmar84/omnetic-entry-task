@@ -1,3 +1,58 @@
+# Zentask
+
+![Zentask](./src/assets/readme/banner.png)
+
+A full-stack todo app built as the Omnetic entry task. Users register, log in and manage their own
+todos. Every todo gets a Jira-like key such as `ZEN00001` that is never reused.
+
+**Status: work in progress.** The frontend scaffold runs, the backend is not built yet.
+Progress is tracked in [docs/PLAN.md](./docs/PLAN.md).
+
+## Stack
+
+- **Frontend:** React 19, Vite, TypeScript, Jest
+- **Backend (planned):** PHP, Symfony, PostgreSQL, Docker
+
+## Requirements
+
+- Node.js 18, 20 or 22+ with npm
+
+## Run locally
+
+```bash
+npm install
+npm start
+```
+
+The app runs on http://localhost:5173.
+
+## Test and check
+
+```bash
+npm test               # unit tests (Jest)
+npm run lint           # ESLint
+npm run format:check   # Prettier
+npm run typecheck      # TypeScript
+npm run build          # production build
+```
+
+## API
+
+The OpenAPI schema will be added in step 9 of the plan.
+
+## Project documents
+
+- [docs/PLAN.md](./docs/PLAN.md) - steps and their completion criteria
+- [DECISIONS.md](./DECISIONS.md) - why the project looks the way it does
+- [AGENTS.md](./AGENTS.md) - instructions for AI coding agents
+- [prototype/index.html](./prototype/index.html) - the target UI, open it in a browser
+
+---
+
+## Original task
+
+The assignment as handed over, kept unchanged apart from heading levels and the banner, which moved to the top.
+
 > Quick Overview
 > **The repository**
 > A React scaffold built on Vite with TypeScript. There is no backend
@@ -13,9 +68,7 @@
 > But submit only code you own: in the interview you will extend this exact
 > project live.
 
-![Zentask](./src/assets/readme/banner.png)
-
-## Backend
+### Backend
 
 Build your own REST API. From scratch.
 
@@ -35,7 +88,7 @@ Build your own REST API. From scratch.
 - **`docker compose up` must start your backend (and database)**. If we can't
   run it in 5 minutes, we can't review it.
 
-## Frontend
+### Frontend
 
 Build it against your own API, matching the prototype in `prototype/index.html`.
 
@@ -46,21 +99,21 @@ Build it against your own API, matching the prototype in `prototype/index.html`.
 5. The detail shows the todo in full length, with edit, delete, and
    mark-as-completed actions
 
-#### Technical requirements
+##### Technical requirements
 
 - **Stateful fetching**: loading, error, and success states are handled.
 - **Error handling**: failed requests surface to the user.
 - **Component system**: basic building blocks (Button, Checkbox, Card…).
 - **A tested utility function**: at least one utility covered with Jest.
 
-#### Tooling
+##### Tooling
 
 - Design tokens (colors, typography) live in `src/theme/tokens.ts` — wire them into any styling solution you like
 - For unit testing, [Jest](https://jestjs.io/) is already installed
 - Use our prettier, eslint, and typescript config for static testing
   `npm run lint`, `npm run format:check`, `npm run typecheck`
 
-## Before you submit
+### Before you submit
 
 Make sure every box ticks — on a clean machine, not just yours:
 

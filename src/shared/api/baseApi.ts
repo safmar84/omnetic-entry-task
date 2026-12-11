@@ -12,6 +12,9 @@ const rawBaseQuery = fetchBaseQuery({
   credentials: 'same-origin',
   prepareHeaders: (headers) => {
     headers.set('Accept', 'application/json');
+    // CSRF protection: the backend rejects changes without this header,
+    // and other sites cannot add it to a cross-site request.
+    headers.set('X-Requested-With', 'XMLHttpRequest');
     return headers;
   },
 });

@@ -9,7 +9,7 @@ Why the project looks the way it does. Entries are drafted by the coding agent f
 Context: The task describes the repository as a ready scaffold.
 Decision: I audited it first: dependencies, lockfile, configuration, source, prototype and git history. Each suspicious spot was reproduced in a throwaway copy, not judged by reading alone.
 Why: Building on an unverified base means debugging the base later, under time pressure.
-Result: No malicious code. Several real defects, fixed in separate commits (0.3 to 0.9); the rest is under Open.
+Result: No malicious code. Several real defects, fixed in separate commits (0.3 to 0.9). The dependency audit and the text contrast were decided later (0.10 and 3.7).
 
 ### 0.2 Styling: CSS Modules, not Chakra UI
 
@@ -145,8 +145,8 @@ Rejected: Highest existing key + 1 (reuses keys, races). A global counter (keys 
 
 Decision: `json_login` on `POST /api/login`, the built-in logout on `POST /api/logout`, registration logs the user in. The session cookie is HttpOnly and SameSite=Lax. Unauthenticated API calls get JSON 401. Passwords are hashed with Symfony's `auto` hasher.
 Why: The brief asks for cookie auth without tokens in `localStorage`. The session is the standard Symfony way and needs no extra code. HttpOnly keeps the cookie away from JavaScript.
-CSRF: no separate token. SameSite=Lax stops other sites from sending the cookie with POST, PATCH and DELETE, and the API only accepts JSON bodies, which a cross-site form cannot send without a CORS preflight that the API does not allow.
-Rejected: JWT in `localStorage` (forbidden by the brief). A CSRF token (a bonus in the brief; time went to required features).
+CSRF: every POST, PATCH and DELETE under `/api` must send `X-Requested-With: XMLHttpRequest`, otherwise the API answers 403 before the firewall runs, so login is covered too. Another site cannot add a custom header to a cross-site request without a CORS preflight, and the API allows no cross-origin requests. Together with SameSite=Lax this is the "custom request header" defence recommended by OWASP for JSON APIs. Added after the main work, once time allowed.
+Rejected: JWT in `localStorage` (forbidden by the brief). A synchronizer CSRF token (the frontend would have to fetch and resend it; the header gives the same protection for a JSON API with less code).
 
 ### 2.3 API shape: one controller per action, request DTOs, one error format
 

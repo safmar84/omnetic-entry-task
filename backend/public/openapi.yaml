@@ -8,6 +8,8 @@ info:
     Authentication uses a session cookie: `POST /api/register` or `POST /api/login`
     sets an HttpOnly, SameSite=Lax cookie that the browser sends with every later request.
     Send and accept JSON (`Content-Type: application/json`, `Accept: application/json`).
+    Every POST, PATCH and DELETE request must also send `X-Requested-With: XMLHttpRequest`
+    (CSRF protection); without it the API answers 403.
 
     Every error has the same shape: `{"error": "...", "violations": {"field": ["message"]}}`,
     where `violations` is present only for validation errors (422).
@@ -44,6 +46,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/Credentials' }
       responses:
+        '403': { $ref: '#/components/responses/Forbidden' }
         '201':
           description: Account created; the session cookie is set.
           content:
@@ -62,6 +65,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/Credentials' }
       responses:
+        '403': { $ref: '#/components/responses/Forbidden' }
         '200':
           description: Logged in; the session cookie is set.
           content:
@@ -73,6 +77,7 @@ paths:
       tags: [Auth]
       summary: Log out and end the session
       responses:
+        '403': { $ref: '#/components/responses/Forbidden' }
         '204': { description: Logged out. }
         '401': { $ref: '#/components/responses/Unauthorized' }
   /api/me:
@@ -114,6 +119,7 @@ paths:
                 title: { type: string, minLength: 1, maxLength: 255 }
                 description: { type: [string, 'null'], maxLength: 10000 }
       responses:
+        '403': { $ref: '#/components/responses/Forbidden' }
         '201':
           description: Created.
           content:
@@ -157,6 +163,7 @@ paths:
                 description: { type: string, maxLength: 10000 }
                 completed: { type: boolean }
       responses:
+        '403': { $ref: '#/components/responses/Forbidden' }
         '200':
           description: The changed todo.
           content:
@@ -170,6 +177,7 @@ paths:
       tags: [Todos]
       summary: Delete a todo
       responses:
+        '403': { $ref: '#/components/responses/Forbidden' }
         '204': { description: Deleted. }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -224,6 +232,11 @@ components:
           schema: { $ref: '#/components/schemas/Error' }
     Unauthorized:
       description: Not logged in, or wrong credentials.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: The X-Requested-With header is missing (CSRF protection).
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }

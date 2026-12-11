@@ -38,7 +38,11 @@ abstract class ApiTestCase extends WebTestCase
         $this->client->request(
             $method,
             $uri,
-            server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'],
+            server: [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_ACCEPT' => 'application/json',
+                'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+            ],
             content: null === $body ? null : json_encode($body, \JSON_THROW_ON_ERROR),
         );
         $content = (string) $this->client->getResponse()->getContent();

@@ -7,7 +7,8 @@ todos. Every todo gets a Jira-like key such as `ZEN00001` that is never reused.
 
 What you can do:
 
-- register and log in; the session lives in an HttpOnly cookie and ends after 60 minutes of inactivity
+- register and log in; the session lives in an HttpOnly cookie, ends after 60 minutes of inactivity,
+  and changes are protected against CSRF
 - see your todos split into To-do and Completed, with quick actions to complete, edit or delete
 - open a todo at its own address (`/todos/ZEN00001`) to read, edit, complete or delete it
 - create todos with a title and an optional description
@@ -77,10 +78,9 @@ requires and cut the rest. In order of value:
    is in place; the test is not.
 4. **Static analysis:** PHPStan for the backend, and ESLint rules that enforce the frontend layers.
 5. **UX:** undo after delete, optimistic updates, a demo account with sample data.
-6. **CSRF token** on top of SameSite cookies (see decision 2.2).
-7. **Agent skills** for repeated work: adding an endpoint, adding a feature slice, comparing a
+6. **Agent skills** for repeated work: adding an endpoint, adding a feature slice, comparing a
    screen with the prototype.
-8. **Text contrast:** the grey text from the design (`#7A869A`) is below WCAG AA; agree a darker
+7. **Text contrast:** the grey text from the design (`#7A869A`) is below WCAG AA; agree a darker
    shade with design (see decision 3.7).
 
 ## Project documents

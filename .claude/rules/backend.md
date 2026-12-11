@@ -31,6 +31,8 @@ and `symfony.lock` together.
 - Request bodies map to validated classes in `src/Request/` with `#[MapRequestPayload]`.
 - Responses are JSON built by the classes in `src/View/`.
 - Errors under `/api` have one shape: `{"error": "...", "violations": {"field": ["message"]}}`.
+- POST, PATCH and DELETE under `/api` need `X-Requested-With: XMLHttpRequest` (CSRF, see
+  `CsrfHeaderListener`); tests send it through `ApiTestCase::json()`.
 - Every todo query is scoped to the logged-in user (`TodoRepository::find*OwnedBy`).
 - Schema changes go through a Doctrine migration in `migrations/`.
 - Every new or changed endpoint is documented in `public/openapi.yaml`; `OpenApiTest` checks it.

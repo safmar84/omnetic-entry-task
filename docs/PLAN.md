@@ -12,7 +12,7 @@ matching [DECISIONS.md](./DECISIONS.md).
 
 ### Backend
 
-- [ ] **1. Docker and Symfony skeleton** (in progress)
+- [x] **1. Docker and Symfony skeleton**
   - `/api/health`, backend agent rules.
   - Done when: `docker compose up` answers the health check.
 - [ ] **2. User entity**

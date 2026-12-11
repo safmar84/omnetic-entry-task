@@ -5,7 +5,7 @@
 A full-stack todo app built as the Omnetic entry task. Users register, log in and manage their own
 todos. Every todo gets a Jira-like key such as `ZEN00001` that is never reused.
 
-**Status: work in progress.** The frontend scaffold runs. The backend runs in Docker but has no endpoints yet.
+**Status: work in progress.** The frontend scaffold runs. The backend runs in Docker and answers a health check at `/api/health`.
 Progress is tracked in [docs/PLAN.md](./docs/PLAN.md).
 
 ## Stack
@@ -36,6 +36,8 @@ npm run lint           # ESLint
 npm run format:check   # Prettier
 npm run typecheck      # TypeScript
 npm run build          # production build
+
+docker compose exec backend php bin/phpunit   # backend tests (with the stack running)
 ```
 
 ## API

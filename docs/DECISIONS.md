@@ -121,6 +121,12 @@ Decision: `GET /api/health` returns `{"status": "ok"}`. Docker uses it as the ba
 Why: A health endpoint is the smallest piece that proves the whole path: Docker, FrankenPHP, routing, controller, JSON response. The test fixes that path before real features arrive. `config/reference.php` is generated for IDE autocompletion and rewritten whenever tests run in another environment, so tracking it would only produce noise.
 Rejected: Checking the database in the health endpoint for now. Nothing uses the database yet; the check comes with the first entity.
 
+### 1.4 Backend rules for agents, scoped to `backend/`
+
+Decision: `.claude/rules/backend.md` holds the backend conventions and commands. It loads only when an agent works on `backend/` or `compose.yaml`. It records only what has been decided so far and grows with each step. Rules for all agents and the whole repository stay in `AGENTS.md`.
+Why: An agent working on the frontend does not need PHP conventions in its context. Rules written from real decisions are short and each of them can be explained.
+Rejected: A generic PHP or Symfony skill from the internet (long, not ours, hard to defend in the interview).
+
 ## Open
 
 - Text color `#7A869A` has a contrast of 3.68:1 on white, below WCAG AA (4.5:1). Decide in step 11.

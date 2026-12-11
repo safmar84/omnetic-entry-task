@@ -4,7 +4,7 @@ Guide for AI coding agents working on Zentask.
 
 ## Project
 
-A full-stack todo app built as the Omnetic entry task. The brief is the "Original task" section of `README.md`, `prototype/index.html` is the target UI. The frontend is React 19, Vite and TypeScript. The backend (PHP, Symfony, PostgreSQL, in `backend/`) is not built yet. The steps are in `docs/PLAN.md`, the reasons behind them in `docs/DECISIONS.md`.
+A full-stack todo app built as the Omnetic entry task. The brief is the "Original task" section of `README.md`, `prototype/index.html` is the target UI. The frontend is React 19, Vite and TypeScript. The backend is PHP 8.5, Symfony 7.4 and PostgreSQL 18 in `backend/`, running in Docker. The steps are in `docs/PLAN.md`, the reasons behind them in `docs/DECISIONS.md`.
 
 ## Working rules
 
@@ -20,6 +20,8 @@ A full-stack todo app built as the Omnetic entry task. The brief is the "Origina
 ## Structure
 
 - `src/` - React + TypeScript frontend
+- `backend/` - Symfony API; its rules are in `.claude/rules/backend.md`
+- `compose.yaml` - local stack: backend and database
 - `src/theme/tokens.ts` - design tokens (colors, typography)
 - `src/i18n/en.json` - UI texts; every UI string goes through `t()`
 - `jest/` - Jest stubs and test environment
@@ -38,5 +40,12 @@ A full-stack todo app built as the Omnetic entry task. The brief is the "Origina
 - `npm run typecheck` - TypeScript check, no emit
 - `npm run build` - production build
 
+Backend (from the repository root):
+
+- `docker compose up -d` - start the backend (http://localhost:8000) and the database
+- `docker compose exec backend php bin/phpunit` - backend tests
+
 All checks must pass before a change is done:
-`npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`
+
+- Frontend: `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`
+- Backend: `docker compose exec backend php bin/phpunit`

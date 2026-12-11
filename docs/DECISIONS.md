@@ -115,6 +115,12 @@ Decision: `compose.yaml` in the repository root with two services. `backend` is 
 Why: FrankenPHP is the web server and PHP in one process, so there is one container instead of nginx plus PHP-FPM. PostgreSQL has the transactions and row locks the todo keys will need, and the team uses it. The mount makes code changes apply without rebuilding, and `composer install` on start makes a fresh clone work with no extra step. HTTP is enough locally and keeps cookies simple. The credentials only protect a database that exists on the developer's machine.
 Rejected: nginx with PHP-FPM (two containers to configure). The `dunglas/symfony-docker` template (much configuration I would not use or could not explain). A production image with the code built in (the brief asks only for local development).
 
+### 1.3 Health endpoint and the first test
+
+Decision: `GET /api/health` returns `{"status": "ok"}`. Docker uses it as the backend health check, so `docker compose ps` shows `healthy` only when Symfony really answers. Tests use PHPUnit 13 with Symfony's `WebTestCase`, which sends requests through the whole application without a web server. `config/reference.php` is ignored by git.
+Why: A health endpoint is the smallest piece that proves the whole path: Docker, FrankenPHP, routing, controller, JSON response. The test fixes that path before real features arrive. `config/reference.php` is generated for IDE autocompletion and rewritten whenever tests run in another environment, so tracking it would only produce noise.
+Rejected: Checking the database in the health endpoint for now. Nothing uses the database yet; the check comes with the first entity.
+
 ## Open
 
 - Text color `#7A869A` has a contrast of 3.68:1 on white, below WCAG AA (4.5:1). Decide in step 11.

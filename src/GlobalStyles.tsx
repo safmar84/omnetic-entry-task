@@ -25,8 +25,6 @@ const css = `
      font-size: 100%;
      font: inherit;
      vertical-align: baseline;
-     background-color: ${colors.fill.gray};
-     color: ${colors.text.primary};
    }
    html, body, #root{
     height: 100%;
@@ -57,6 +55,8 @@ const css = `
    }
 
    body {
+     background-color: ${colors.fill.gray};
+     color: ${colors.text.primary};
      line-height: 1;
      margin: 0;
      padding: 0;

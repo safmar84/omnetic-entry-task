@@ -17,6 +17,15 @@ type ErrorProps = {
   onRetry?: () => void;
 };
 
+/** Neutral information, for example why the user is on the login page. */
+export function Notice({message}: {message: string}) {
+  return (
+    <p className={styles.notice} role="status">
+      {message}
+    </p>
+  );
+}
+
 /** A failed request: says what went wrong and offers to try again. */
 export function ErrorMessage({message, onRetry}: ErrorProps) {
   const {t} = useTranslation();

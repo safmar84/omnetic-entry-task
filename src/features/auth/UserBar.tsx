@@ -1,13 +1,13 @@
 import {useNavigate} from 'react-router';
 import {useTranslation} from 'react-i18next';
-import {useLogoutMutation, useMeQuery} from '../../entities/user/api';
+import {useCurrentUser, useLogoutMutation} from '../../entities/user/api';
 import styles from './UserBar.module.css';
 
 /** The logged-in user in the top bar, with a way to log out. */
 export function UserBar() {
   const {t} = useTranslation();
   const navigate = useNavigate();
-  const {data: user} = useMeQuery();
+  const {user} = useCurrentUser();
   const [logout, {isLoading}] = useLogoutMutation();
 
   if (!user) {

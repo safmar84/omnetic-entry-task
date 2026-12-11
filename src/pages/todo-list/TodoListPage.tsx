@@ -7,7 +7,7 @@ import {
   useUpdateTodoMutation,
 } from '../../entities/todo/api';
 import {TodoItem} from '../../entities/todo/ui/TodoItem';
-import {useMeQuery} from '../../entities/user/api';
+import {useCurrentUser} from '../../entities/user/api';
 import {UserBar} from '../../features/auth/UserBar';
 import {parseApiError} from '../../shared/lib/apiError';
 import {Button} from '../../shared/ui/Button';
@@ -19,7 +19,7 @@ import styles from '../todo.module.css';
 export function TodoListPage() {
   const {t} = useTranslation();
   const navigate = useNavigate();
-  const {data: user} = useMeQuery();
+  const {user} = useCurrentUser();
   const {data: todos, isLoading, error, refetch} = useTodosQuery();
   const [updateTodo, update] = useUpdateTodoMutation();
   const [deleteTodo, removal] = useDeleteTodoMutation();

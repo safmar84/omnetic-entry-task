@@ -28,6 +28,7 @@ Layers, from top to bottom. A layer imports only from layers below it.
   defined in `GlobalStyles.tsx` from `src/theme/tokens.ts`; no hard-coded token values.
 - Read backend errors with `shared/lib/apiError.ts`, never by poking into `error.data`.
 - Invalidate the `Me` tag only after a successful login or registration.
+- Read the logged-in user with `useCurrentUser()`, not `useMeQuery()`: it treats a 401 as logged out.
 
 ## Checks
 

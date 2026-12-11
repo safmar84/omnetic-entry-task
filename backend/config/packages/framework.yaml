@@ -8,6 +8,10 @@ framework:
         cookie_httponly: true
         cookie_samesite: lax
         cookie_secure: auto
+        # Cookie lasts until the browser closes; idle sessions end after
+        # app.session.idle_timeout (see SessionIdleTimeoutListener).
+        cookie_lifetime: 0
+        gc_maxlifetime: '%app.session.idle_timeout%'
 
     #esi: true
     #fragments: true

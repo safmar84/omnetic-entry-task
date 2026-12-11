@@ -7,7 +7,7 @@ todos. Every todo gets a Jira-like key such as `ZEN00001` that is never reused.
 
 What you can do:
 
-- register and log in; the session lives in an HttpOnly cookie
+- register and log in; the session lives in an HttpOnly cookie and ends after 60 minutes of inactivity
 - see your todos split into To-do and Completed, with quick actions to complete, edit or delete
 - open a todo at its own address (`/todos/ZEN00001`) to read, edit, complete or delete it
 - create todos with a title and an optional description
@@ -47,6 +47,15 @@ npm run typecheck      # TypeScript
 npm run build          # production build
 
 docker compose exec backend php bin/phpunit   # backend tests (with the stack running)
+```
+
+### Try the session timeout
+
+Sessions end after 60 minutes of inactivity. To see what happens without waiting, end all sessions
+on the server, then click any action in the app: it opens the login page with a notice.
+
+```bash
+docker compose exec backend sh -c 'rm -f "$(php -r "echo session_save_path() ?: sys_get_temp_dir();")"/sess_*'
 ```
 
 ## API

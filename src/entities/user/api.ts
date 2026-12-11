@@ -1,4 +1,5 @@
 import {baseApi} from '../../shared/api/baseApi';
+import {hasStatus} from '../../shared/lib/apiError';
 
 export type User = {
   id: number;
@@ -40,3 +41,19 @@ export const userApi = baseApi.injectEndpoints({
 });
 
 export const {useMeQuery, useLoginMutation, useRegisterMutation, useLogoutMutation} = userApi;
+
+/**
+ * The logged-in user, or undefined once the session has ended.
+ * RTK Query keeps the last good data when a refetch fails, so a 401 has to win over it.
+ */
+export function useCurrentUser() {
+  const {data, isLoading, error, refetch} = useMeQuery();
+  const sessionEnded = hasStatus(error, 401);
+
+  return {
+    user: sessionEnded ? undefined : data,
+    isLoading,
+    error: sessionEnded ? undefined : error,
+    refetch,
+  };
+}

@@ -1,17 +1,16 @@
 import {Navigate, Outlet} from 'react-router';
-import {useMeQuery} from '../entities/user/api';
-import {hasStatus} from '../shared/lib/apiError';
+import {useCurrentUser} from '../entities/user/api';
 import {Page} from '../shared/ui/Page';
 import {ErrorMessage, Loading} from '../shared/ui/Status';
 
 /** Pages for logged-in users. Without a session the user goes to the login page. */
 export function RequireUser() {
-  const {data: user, isLoading, error, refetch} = useMeQuery();
+  const {user, isLoading, error, refetch} = useCurrentUser();
 
   if (isLoading) {
     return <Loading />;
   }
-  if (error && !hasStatus(error, 401)) {
+  if (error) {
     return (
       <Page>
         <ErrorMessage onRetry={refetch} />
@@ -28,7 +27,7 @@ export function RequireUser() {
  * and throw away what the user has typed.
  */
 export function GuestOnly() {
-  const {data: user} = useMeQuery();
+  const {user} = useCurrentUser();
 
   return user ? <Navigate to="/" replace /> : <Outlet />;
 }

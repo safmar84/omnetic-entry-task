@@ -10,6 +10,7 @@
   "auth.hidePassword": "Hide password",
   "auth.invalidCredentials": "Invalid username or password.",
   "auth.logout": "Log out",
+  "auth.sessionExpired": "You have been logged out after 60 minutes of inactivity. Please log in again.",
   "login.title": "It’s good to have you back!",
   "login.intro": "Welcome to our secure portal! To access the full functionality of our app, kindly provide your credentials below. Your privacy is our priority.",
   "login.submit": "Log in",

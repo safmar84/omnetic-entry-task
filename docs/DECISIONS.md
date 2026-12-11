@@ -188,6 +188,13 @@ Context: The brief says to build the frontend "matching the prototype", which co
 Decision: Screens, flows, texts, layout and the logo follow the prototype. Deliberate differences: keys are never reused (the prototype reuses the key of a deleted last todo; the brief forbids it); a "Log out" link in the top bar (the brief requires logout, the prototype has none); the greeting and the top bar show the username, because registration asks only for a username and a password (the prototype shows a made-up "Anette Black"); no "click-through prototype" banner.
 Why: The prototype is the target, but the brief wins where they disagree. Each difference is either required by the brief or follows from the data the app really has.
 
+### 3.6 Log out after 60 minutes of inactivity
+
+Context: The session settings were PHP defaults: the cookie lived until the browser closed, and an idle session was removed only by PHP's occasional cleanup, so its real lifetime was unpredictable. When a session ended, the frontend showed a generic error instead of the login page.
+Decision: A session unused for 60 minutes ends (`app.session.idle_timeout` in `config/services.yaml`). A request listener checks the time of the last use on every request and drops a stale session before the firewall runs; the cookie still lasts until the browser closes. In the frontend, any 401 refreshes the current user, and the route guard then opens the login page. `useCurrentUser()` treats a 401 as logged out, because RTK Query keeps the last good data when a refetch fails. The login page then shows a blue information notice that the user was logged out for inactivity; it does not appear on a first visit or after logging out by hand.
+Why: An explicit, tested limit instead of one that depends on `php.ini` and chance. An hour covers a normal working session without leaving an unattended browser logged in for long.
+Verified: a unit test for the listener, and in the browser: after the session was removed on the server, the next action led to the login page and logging in again worked.
+
 ## Open
 
 - Text color `#7A869A` has a contrast of 3.68:1 on white, below WCAG AA (4.5:1). Decide in step 11.

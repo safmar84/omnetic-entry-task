@@ -10,6 +10,8 @@ parameters:
     # Todo keys look like ZEN00001: a prefix and a zero-padded number counted per user.
     app.todo_key.prefix: 'ZEN'
     app.todo_key.digits: 5
+    # A session unused for this many seconds is ended: the user has to log in again.
+    app.session.idle_timeout: 3600
 
 services:
     # default configuration for services in *this* file

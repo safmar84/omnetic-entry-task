@@ -1,0 +1,32 @@
+.box {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  border: 1.5px solid var(--border-gray);
+  border-radius: 50%;
+  background: var(--fill-white);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.box:focus-visible {
+  outline: 2px solid var(--border-brand);
+  outline-offset: 2px;
+}
+
+.on {
+  background: var(--fill-brand);
+  border-color: var(--fill-brand);
+}
+
+.on::after {
+  content: '';
+  width: 5px;
+  height: 9px;
+  border: solid var(--text-white);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}

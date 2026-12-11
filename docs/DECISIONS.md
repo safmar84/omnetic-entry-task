@@ -159,7 +159,35 @@ Decision: `backend/public/openapi.yaml`, served at http://localhost:8000/openapi
 Why: Writing the schema by hand is quick for nine endpoints and keeps the backend free of documentation libraries. The test catches the usual problem of hand-written docs: drifting away from the code.
 Rejected: NelmioApiDocBundle (another dependency and attribute noise on every controller).
 
+## Step 3: Frontend
+
+### 3.1 Feature-Sliced Design, light
+
+Decision: `app`, `pages`, `features`, `entities`, `shared`, each importing only from layers below. No `widgets` layer, and `features` holds only actions used on more than one page.
+Why: I have used FSD before, and clear layers tell both people and agents where new code belongs. The full methodology would be heavy for six screens.
+Rejected: Enforcing the layers with an ESLint plugin (cut for the deadline; listed as a next step).
+
+### 3.2 Data: RTK Query, same-origin API through the Vite proxy
+
+Decision: One `baseApi`; `user` and `todo` inject their endpoints. Tags keep the list and the detail fresh after every change. Vite forwards `/api` to the backend, so the browser sees one origin and sends the session cookie without CORS. Page routes use the todo key: `/todos/ZEN00001`.
+Why: RTK Query is in the team's stack and gives loading, error and cache handling for free. One origin keeps the cookie setup simple and safe.
+
+### 3.3 Components and styles
+
+Decision: Own base components in `shared/ui` (Button, Card, Checkbox, TextField, Menu, Page, Loading, ErrorMessage) with CSS Modules. The tokens from `tokens.ts` become CSS variables in `GlobalStyles.tsx`. Every text goes through `t()`.
+Why: The brief asks for a component system, and the prototype needs only a few components. CSS variables let CSS Modules use the tokens without duplicating values.
+
+### 3.4 Verified end to end in a browser
+
+Decision: Before submitting, a Playwright script drove the app in Chrome against the real backend: validation, registration, creating, completing, editing and deleting todos, a deleted key not reused, an unknown key, logout and a wrong password.
+Why: It found two real bugs that unit tests did not: a failed login or registration refreshed the session query and remounted the form, which erased its error messages; and a required-field asterisk was part of the field's label. Both are fixed. The script is not part of the repository yet (listed as a next step).
+
+### 3.5 Match the prototype, except where the brief says otherwise
+
+Context: The brief says to build the frontend "matching the prototype", which comes the way the product team hands over work. In a few places the prototype disagrees with the brief or only works because its data is mocked.
+Decision: Screens, flows, texts, layout and the logo follow the prototype. Deliberate differences: keys are never reused (the prototype reuses the key of a deleted last todo; the brief forbids it); a "Log out" link in the top bar (the brief requires logout, the prototype has none); the greeting and the top bar show the username, because registration asks only for a username and a password (the prototype shows a made-up "Anette Black"); no "click-through prototype" banner.
+Why: The prototype is the target, but the brief wins where they disagree. Each difference is either required by the brief or follows from the data the app really has.
+
 ## Open
 
 - Text color `#7A869A` has a contrast of 3.68:1 on white, below WCAG AA (4.5:1). Decide in step 11.
-- `.gitignore` hides `*.generated.ts`. Types generated from OpenAPI need a different file name. Decide in step 10.

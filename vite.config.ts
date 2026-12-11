@@ -9,6 +9,10 @@ export default defineConfig({
       },
     }),
   ],
+  server: {
+    // Same origin for the app and the API, so the session cookie needs no CORS setup.
+    proxy: {'/api': 'http://localhost:8000'},
+  },
   build: {
     outDir: 'build',
   },

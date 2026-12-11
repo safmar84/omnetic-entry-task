@@ -1,0 +1,19 @@
+.loading {
+  color: var(--text-tertiary);
+  font-size: var(--fs-small);
+  padding: 16px 0;
+  text-align: center;
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(183, 28, 28, 0.08);
+  color: var(--text-danger);
+  font-size: var(--fs-small);
+}

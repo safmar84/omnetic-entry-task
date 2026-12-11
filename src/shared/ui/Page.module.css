@@ -1,0 +1,33 @@
+.wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 16px 48px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 0;
+}
+
+.logo {
+  height: 28px;
+  width: auto;
+  display: block;
+}
+
+.logoCentered {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0 24px;
+}
+
+.logoCentered .logo {
+  height: 32px;
+}
+
+.narrow {
+  max-width: 440px;
+  margin: 0 auto;
+}

@@ -21,13 +21,13 @@ matching [DECISIONS.md](./DECISIONS.md).
 
 ### Frontend
 
-- [ ] **3. Frontend** (in progress)
+- [x] **3. Frontend**
   - Login, register, list with quick actions, detail, create and edit, against the API.
   - Done when: the app works end to end against `docker compose up`.
 
 ### Finish
 
-- [ ] **4. Submission**
+- [ ] **4. Submission** (in progress)
   - README, decisions, check on a clean clone.
   - Done when: the submission checklist in `README.md` passes.
 

@@ -3,7 +3,36 @@
  *
  * Plain CSS reset and base styles, rendered once as a <style> element.
  */
-import {colors, fontFamily} from './theme/tokens';
+import {colors, fontFamily, fontSizes, fontWeights, radii} from './theme/tokens';
+
+// Tokens become CSS custom properties, so CSS Modules can use them as var(--name).
+const variables = `
+  :root {
+    --text-primary: ${colors.text.primary};
+    --text-secondary: ${colors.text.secondary};
+    --text-tertiary: ${colors.text.tertiary};
+    --text-white: ${colors.text.white};
+    --text-danger: ${colors.text.danger};
+    --fill-brand: ${colors.fill.brand};
+    --fill-brand-hover: ${colors.fill.brandHover};
+    --fill-gray: ${colors.fill.gray};
+    --fill-gray-hover: ${colors.fill.grayHover};
+    --fill-white: ${colors.fill.white};
+    --border-brand: ${colors.border.brand};
+    --border-gray: ${colors.border.gray};
+    --border-danger: ${colors.border.danger};
+    --font: ${fontFamily};
+    --fs-h1: ${fontSizes.heading[1]};
+    --fs-h3: ${fontSizes.heading[3]};
+    --fs-base: ${fontSizes.text.base};
+    --fs-small: ${fontSizes.text.small};
+    --fw-h1: ${fontWeights.heading[1]};
+    --fw-h2: ${fontWeights.heading[2]};
+    --fw-base: ${fontWeights.text.base};
+    --fw-alt: ${fontWeights.text.alternative};
+    --radius-button: ${radii.button};
+  }
+`;
 
 const css = `
   html, body, div, span, applet, object, iframe,
@@ -57,7 +86,7 @@ const css = `
    body {
      background-color: ${colors.fill.gray};
      color: ${colors.text.primary};
-     line-height: 1;
+     line-height: 1.5;
      margin: 0;
      padding: 0;
      font-family: ${fontFamily};
@@ -67,5 +96,5 @@ const css = `
  `;
 
 export default function GlobalStyle() {
-  return <style>{css}</style>;
+  return <style>{variables + css}</style>;
 }

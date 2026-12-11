@@ -5,12 +5,19 @@
 A full-stack todo app built as the Omnetic entry task. Users register, log in and manage their own
 todos. Every todo gets a Jira-like key such as `ZEN00001` that is never reused.
 
-**Status: work in progress.** The frontend scaffold runs. The backend API is complete; the frontend is being built.
-Progress is tracked in [docs/PLAN.md](./docs/PLAN.md).
+What you can do:
+
+- register and log in; the session lives in an HttpOnly cookie
+- see your todos split into To-do and Completed, with quick actions to complete, edit or delete
+- open a todo at its own address (`/todos/ZEN00001`) to read, edit, complete or delete it
+- create todos with a title and an optional description
+
+How it was built, step by step, is in [docs/PLAN.md](./docs/PLAN.md), and why in
+[docs/DECISIONS.md](./docs/DECISIONS.md).
 
 ## Stack
 
-- **Frontend:** React 19, Vite, TypeScript, Jest
+- **Frontend:** React 19, Vite, TypeScript, RTK Query, React Router 7, CSS Modules, Jest
 - **Backend:** PHP 8.5, Symfony 7.4, PostgreSQL 18, FrankenPHP, Docker
 
 ## Requirements
@@ -26,7 +33,9 @@ npm install
 npm start           # frontend on http://localhost:5173
 ```
 
-The first `docker compose up` builds the image and installs PHP dependencies, which takes a few minutes.
+Run `docker compose up` and `npm start` in two terminals, then open http://localhost:5173 and register.
+The first `docker compose up` builds the image and installs PHP dependencies, which takes a few
+minutes. The frontend dev server forwards `/api` to the backend on port 8000.
 
 ## Test and check
 
@@ -45,6 +54,23 @@ docker compose exec backend php bin/phpunit   # backend tests (with the stack ru
 The OpenAPI schema is in [backend/public/openapi.yaml](./backend/public/openapi.yaml). With the stack
 running it is also served at http://localhost:8000/openapi.yaml (paste the URL into
 https://editor.swagger.io to browse it).
+
+## What I would do next
+
+The deadline left about 90 minutes for everything after the Docker setup, so I built what the brief
+requires and cut the rest. In order of value:
+
+1. **Check evaluation:** plant typical bugs (another user's todo visible, a reused key, a missing
+   auth check, a broken layer import) and measure which of them the tests and an AI review catch.
+2. **End-to-end tests in the repository:** the Playwright flow I ran before submitting (see
+   decision 3.4) as a committed test.
+3. **Concurrency test** for todo keys: many parallel creates must give unique keys. The row lock
+   is in place; the test is not.
+4. **Static analysis:** PHPStan for the backend, and ESLint rules that enforce the frontend layers.
+5. **UX:** undo after delete, optimistic updates, a demo account with sample data.
+6. **CSRF token** on top of SameSite cookies (see decision 2.2).
+7. **Agent skills** for repeated work: adding an endpoint, adding a feature slice, comparing a
+   screen with the prototype.
 
 ## Project documents
 

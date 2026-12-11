@@ -1,0 +1,23 @@
+.title {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-h1);
+}
+
+.intro {
+  font-size: var(--fs-small);
+  color: var(--text-secondary);
+  margin: 8px 0 24px;
+}
+
+.switch {
+  text-align: center;
+  font-size: var(--fs-small);
+  color: var(--text-secondary);
+  margin-top: 16px;
+}
+
+.switch a {
+  color: var(--fill-brand);
+  font-weight: var(--fw-alt);
+  margin-left: 4px;
+}

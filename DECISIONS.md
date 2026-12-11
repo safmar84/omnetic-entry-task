@@ -62,8 +62,33 @@ Decision: Every UI string goes through `t()`. A key lives and dies with the code
 Why: Following the scaffold's convention keeps the code consistent. Unused keys are dead code that drifts.
 Rejected: Keeping the keys for a possible page title later. It is easy to add them back when needed.
 
+### 0.10 Apply non-breaking dependency fixes only
+
+Context: `npm audit` reported 33 issues: 1 critical, 2 high, the rest moderate. The critical one affects a development tool on Windows. Only one moderate issue (`i18next`) reaches the built app.
+Decision: `npm audit fix` without `--force`. It updates only patch and minor versions, and lint, tests and build still pass. 23 moderate issues remain.
+Why: The rest needs major upgrades. `--force` would even downgrade Jest to version 25. The remaining `i18next` issue concerns deep merging of untrusted resources, while ours are static files in the repo. The other remaining issues are in development tools (`glob` under Jest and ESLint).
+Rejected: `npm audit fix --force`, and major upgrades of Jest, ESLint and i18next. The brief ships their configuration and they work.
+
+### 0.11 Plan and decisions live in the repository
+
+Decision: The steps are in `docs/PLAN.md`, decisions in this file. Each commit subject ends with the number of its decision, for example `[0.4]`.
+Why: A reviewer can follow the work from the git log alone: which decision each commit implements and why.
+
+### 0.12 One instruction file for agents: `AGENTS.md`
+
+Context: The scaffold ships an `AGENTS.md` written for candidates.
+Decision: Rewritten for this project: working rules, structure and commands. No `CLAUDE.md`; Claude Code reads `AGENTS.md` when `CLAUDE.md` is missing. Rules for one part of the code will live in `.claude/rules/` and load only there.
+Why: One source of truth that other agents read too. The rules came from how I work: plan first, small reviewed commits, verify by running, stay within the brief.
+Rejected: A separate `CLAUDE.md` duplicating the same content.
+
+### 0.13 README describes the app, the brief stays below
+
+Context: The README was the assignment itself.
+Decision: The top of the README describes the app: what it does, its current state, how to run and test it, where the API schema is. The original brief stays unchanged below as "Original task", only its headings are one level lower and the banner moved to the top. The README is updated in the same commit as the change that affects it.
+Why: A reviewer opens the README first and should find the app, not the task. Keeping the brief in place shows what was asked next to what was built.
+Rejected: Moving the brief to a separate file, which would hide it from the reviewer.
+
 ## Open
 
-- `npm audit` reports 33 issues, 1 critical. Only one moderate issue (`i18next`) reaches the built app. `npm audit fix` without `--force` should remove the critical and high ones; not applied yet.
 - Text color `#7A869A` has a contrast of 3.68:1 on white, below WCAG AA (4.5:1). Decide in step 11.
 - `.gitignore` hides `*.generated.ts`. Types generated from OpenAPI need a different file name. Decide in step 10.

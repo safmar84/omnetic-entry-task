@@ -48,5 +48,5 @@ Thumbs.db
 /.eslintcache
 prototype
 
-# backend has its own tooling (PHPStan, PHPUnit)
+# The backend has its own tooling (PHPUnit)
 /backend

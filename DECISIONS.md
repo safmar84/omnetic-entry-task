@@ -1,0 +1,69 @@
+# Decisions
+
+Why the project looks the way it does. Entries are drafted by the coding agent from our discussion and reviewed and edited by me before each commit. Only decisions I actually made are recorded; anything still undecided is listed under Open.
+
+## Step 0: Scaffold review and fixes
+
+### 0.1 Review the scaffold before building on it
+
+Context: The task describes the repository as a ready scaffold.
+Decision: I audited it first: dependencies, lockfile, configuration, source, prototype and git history. Each suspicious spot was reproduced in a throwaway copy, not judged by reading alone.
+Why: Building on an unverified base means debugging the base later, under time pressure.
+Result: No malicious code. Several real defects, fixed in separate commits (0.3 to 0.9); the rest is under Open.
+
+### 0.2 Styling: CSS Modules, not Chakra UI
+
+Context: An HTML comment in `prototype/index.html` asks to build the UI with Chakra UI and says the tokens map 1:1 onto it. The README leaves styling open and `src/theme/tokens.ts` calls itself framework-free. Git history shows Chakra UI was removed from the repo on the same day the comment was added.
+Decision: CSS Modules, with values from `src/theme/tokens.ts`. Where the prototype and the README disagree, the README wins.
+Why: Few screens, so own base components are cheap, match the prototype closely and show component design. No extra library to learn and defend.
+Rejected: Chakra UI. Faster menus, forms and accessibility, but more default styles to override, and the tokens still need converting to its `{ value }` format.
+
+### 0.3 Deny dependency install scripts
+
+Context: npm warns that `esbuild` and `fsevents` have install scripts nobody has reviewed. Newer npm blocks such scripts by default.
+Decision: Both are denied in `allowScripts`.
+Why: Both ship prebuilt binaries, so the scripts are not needed. Verified that lint, tests and build pass without them. Denying is safer than approving code that does not have to run.
+Note: The newer npm also pruned unused optional packages (for example `ts-node` and `terser`) from the lockfile. No version changed and `npm ci` still works with npm 10.
+
+### 0.4 Global styles: base colors on `body` only
+
+Context: The CSS reset in `GlobalStyles.tsx` set a gray background and dark text on every element.
+Decision: The colors moved to `body`.
+Why: Otherwise every nested element repaints itself gray: a white card gets gray text blocks, a label inside a blue button turns dark.
+
+### 0.5 TypeScript: `module: esnext`, `moduleResolution: bundler`
+
+Context: `tsconfig.json` described CommonJS Node.js, but the code is built by Vite and TypeScript only type-checks (`noEmit`).
+Decision: Settings that describe how Vite resolves modules.
+Why: CommonJS rejects `import.meta.env`, and `node` resolution ignores the `exports` field that RTK Query and React Router rely on.
+
+### 0.6 Jest: own stubs for assets, CSS Modules and fetch
+
+Context: Jest could not import SVG or CSS Modules files, and jsdom has no `fetch`.
+Decision: Three small files in `jest/`: a file stub, a CSS Modules stub that returns the class name, and an environment that adds `fetch` and related classes from Node.
+Why: A few readable lines instead of extra dependencies. `AbortController` and `AbortSignal` also come from Node, because Node's `Request` rejects a signal created by jsdom and RTK Query sends one with every request.
+Rejected: `identity-obj-proxy` and similar packages.
+
+### 0.7 Frontend linters skip `backend/`
+
+Decision: ESLint, Prettier and Jest ignore `backend/`.
+Why: The PHP backend will have its own tooling, and `backend/vendor` would only slow the checks down and produce noise.
+
+### 0.8 Remove `react-helmet-async`
+
+Context: It set the page title, description and `lang`.
+Decision: Removed. The title, description and `lang="en"` stay in `index.html`.
+Why: Verified in a browser: under `StrictMode` it set nothing; without it, it set `lang="cs-CZ"` on English text and duplicated the description. It also declares support only for React 16 to 18, while React 19 renders `<title>` and `<meta>` natively.
+
+### 0.9 Translations: all UI text through `t()`, no unused keys
+
+Context: The README does not mention i18n, but the scaffold sets up `i18next` and its own page and test use it.
+Decision: Every UI string goes through `t()`. A key lives and dies with the code that uses it, so `app.title` and `app.description` were removed together with Helmet, their only user.
+Why: Following the scaffold's convention keeps the code consistent. Unused keys are dead code that drifts.
+Rejected: Keeping the keys for a possible page title later. It is easy to add them back when needed.
+
+## Open
+
+- `npm audit` reports 33 issues, 1 critical. Only one moderate issue (`i18next`) reaches the built app. `npm audit fix` without `--force` should remove the critical and high ones; not applied yet.
+- Text color `#7A869A` has a contrast of 3.68:1 on white, below WCAG AA (4.5:1). Decide in step 11.
+- `.gitignore` hides `*.generated.ts`. Types generated from OpenAPI need a different file name. Decide in step 10.

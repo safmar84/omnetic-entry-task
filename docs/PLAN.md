@@ -6,13 +6,13 @@ matching [DECISIONS.md](./DECISIONS.md).
 
 ## Steps
 
-- [ ] **0. Scaffold review and fixes** (in progress)
+- [x] **0. Scaffold review and fixes**
   - Plan, decision log, agent instructions.
   - Done when: lint, format, types, tests and build pass.
 
 ### Backend
 
-- [ ] **1. Docker and Symfony skeleton**
+- [ ] **1. Docker and Symfony skeleton** (in progress)
   - `/api/health`, backend agent rules.
   - Done when: `docker compose up` answers the health check.
 - [ ] **2. User entity**

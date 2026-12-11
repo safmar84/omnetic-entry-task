@@ -99,6 +99,15 @@ Context: Copying every commit command into the terminal by hand was slow.
 Decision: The agent prepares the change and the commit messages, I review them, and the agent commits after my approval. Pushing stays with me.
 Why: Same review, less manual work. Pushing needs my SSH key, which the agent should not have.
 
+## Step 1: Docker and Symfony skeleton
+
+### 1.1 Backend: PHP and Symfony 7.4 LTS, minimal skeleton
+
+Context: The brief strongly advises PHP and welcomes Symfony. I last used PHP years ago. Symfony 8.2 is the newest release, 7.4 is the long-term support release.
+Decision: PHP 8.5 with Symfony 7.4 LTS, started from `symfony/skeleton` in `backend/`. Composer resolves packages for PHP 8.5 (`config.platform.php`), the version the Docker image will run. Packages are added only when a step needs them.
+Why: It is the stack the team works with, so the interview is about the same tools. LTS is supported until 11/2029 and has the most documentation and examples, for me and for agents. The minimal skeleton keeps every file explainable.
+Rejected: Node.js with Hono (allowed only if PHP is not an option). Symfony 8.2 (shorter support, fewer examples). The `webapp` skeleton and API Platform (much code and magic I could not defend line by line).
+
 ## Open
 
 - Text color `#7A869A` has a contrast of 3.68:1 on white, below WCAG AA (4.5:1). Decide in step 11.

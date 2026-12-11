@@ -1,0 +1,241 @@
+openapi: 3.1.0
+info:
+  title: Zentask API
+  version: 1.0.0
+  description: |
+    REST API of the Zentask todo app.
+
+    Authentication uses a session cookie: `POST /api/register` or `POST /api/login`
+    sets an HttpOnly, SameSite=Lax cookie that the browser sends with every later request.
+    Send and accept JSON (`Content-Type: application/json`, `Accept: application/json`).
+
+    Every error has the same shape: `{"error": "...", "violations": {"field": ["message"]}}`,
+    where `violations` is present only for validation errors (422).
+servers:
+  - url: http://localhost:8000
+tags:
+  - name: Auth
+  - name: Todos
+  - name: System
+paths:
+  /api/health:
+    get:
+      tags: [System]
+      summary: Check that the API is up
+      security: []
+      responses:
+        '200':
+          description: The API answers.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, const: ok }
+  /api/register:
+    post:
+      tags: [Auth]
+      summary: Create an account and log in
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credentials' }
+      responses:
+        '201':
+          description: Account created; the session cookie is set.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /api/login:
+    post:
+      tags: [Auth]
+      summary: Log in
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credentials' }
+      responses:
+        '200':
+          description: Logged in; the session cookie is set.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/logout:
+    post:
+      tags: [Auth]
+      summary: Log out and end the session
+      responses:
+        '204': { description: Logged out. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/me:
+    get:
+      tags: [Auth]
+      summary: The logged-in user
+      responses:
+        '200':
+          description: The user of the current session.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/todos:
+    get:
+      tags: [Todos]
+      summary: List the user's todos, oldest first
+      responses:
+        '200':
+          description: All todos of the logged-in user.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Todo' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Todos]
+      summary: Create a todo
+      description: The todo gets the user's next key. Keys are never reused, not even after a delete.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string, minLength: 1, maxLength: 255 }
+                description: { type: [string, 'null'], maxLength: 10000 }
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Todo' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /api/todos/{key}:
+    parameters:
+      - name: key
+        in: path
+        required: true
+        description: The todo key, for example ZEN00001.
+        schema: { type: string }
+    get:
+      tags: [Todos]
+      summary: Show a todo
+      responses:
+        '200':
+          description: The todo.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Todo' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Todos]
+      summary: Change a todo
+      description: |
+        Send only the fields to change. An empty `description` clears it.
+        `{"completed": true}` marks the todo as completed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string, minLength: 1, maxLength: 255 }
+                description: { type: string, maxLength: 10000 }
+                completed: { type: boolean }
+      responses:
+        '200':
+          description: The changed todo.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Todo' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [Todos]
+      summary: Delete a todo
+      responses:
+        '204': { description: Deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: PHPSESSID
+  schemas:
+    Credentials:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 32
+          pattern: '^[A-Za-z0-9_.-]+$'
+        password: { type: string, minLength: 8, maxLength: 4096 }
+    User:
+      type: object
+      required: [id, username]
+      properties:
+        id: { type: integer }
+        username: { type: string }
+    Todo:
+      type: object
+      required: [key, title, description, completed, createdAt, updatedAt]
+      properties:
+        key: { type: string, examples: [ZEN00001] }
+        title: { type: string }
+        description: { type: [string, 'null'] }
+        completed: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        violations:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+  responses:
+    BadRequest:
+      description: The body is not valid JSON.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: Not logged in, or wrong credentials.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: No such todo for this user.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ValidationFailed:
+      description: The input breaks a rule; `violations` lists the messages per field.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+security:
+  - session: []

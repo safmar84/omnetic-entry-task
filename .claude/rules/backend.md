@@ -24,10 +24,16 @@ and `symfony.lock` together.
 ## Code
 
 - Every PHP file starts with `declare(strict_types=1);`.
-- Classes are `final` unless they are designed to be extended.
+- Classes are `final` unless they are designed to be extended. Doctrine entities are not `final`
+  (Doctrine extends them with proxies).
 - One controller class per action: `__invoke()` with a `#[Route]` attribute under `/api`
   that lists its HTTP `methods` explicitly. Controllers do not extend `AbstractController`.
-- Responses are JSON (`JsonResponse`).
+- Request bodies map to validated classes in `src/Request/` with `#[MapRequestPayload]`.
+- Responses are JSON built by the classes in `src/View/`.
+- Errors under `/api` have one shape: `{"error": "...", "violations": {"field": ["message"]}}`.
+- Every todo query is scoped to the logged-in user (`TodoRepository::find*OwnedBy`).
+- Schema changes go through a Doctrine migration in `migrations/`.
+- Every new or changed endpoint is documented in `public/openapi.yaml`; `OpenApiTest` checks it.
 
 ## Tests
 

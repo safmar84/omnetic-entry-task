@@ -2,6 +2,9 @@
 services:
   backend:
     build: ./backend
+    environment:
+      # Same local-only credentials as the database service below.
+      DATABASE_URL: 'postgresql://zentask:zentask@database:5432/zentask?serverVersion=18&charset=utf8'
     ports:
       - '8000:8000'
     volumes:

@@ -5,7 +5,7 @@
 A full-stack todo app built as the Omnetic entry task. Users register, log in and manage their own
 todos. Every todo gets a Jira-like key such as `ZEN00001` that is never reused.
 
-**Status: work in progress.** The frontend scaffold runs. The backend runs in Docker and answers a health check at `/api/health`.
+**Status: work in progress.** The frontend scaffold runs. The backend API is complete; the frontend is being built.
 Progress is tracked in [docs/PLAN.md](./docs/PLAN.md).
 
 ## Stack
@@ -42,7 +42,9 @@ docker compose exec backend php bin/phpunit   # backend tests (with the stack ru
 
 ## API
 
-The OpenAPI schema will be added in step 9 of the plan.
+The OpenAPI schema is in [backend/public/openapi.yaml](./backend/public/openapi.yaml). With the stack
+running it is also served at http://localhost:8000/openapi.yaml (paste the URL into
+https://editor.swagger.io to browse it).
 
 ## Project documents
 

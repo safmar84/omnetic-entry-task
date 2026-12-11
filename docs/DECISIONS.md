@@ -127,6 +127,38 @@ Decision: `.claude/rules/backend.md` holds the backend conventions and commands.
 Why: An agent working on the frontend does not need PHP conventions in its context. Rules written from real decisions are short and each of them can be explained.
 Rejected: A generic PHP or Symfony skill from the internet (long, not ours, hard to defend in the interview).
 
+## Step 2: Backend API
+
+### 2.0 Compress the plan to meet the deadline
+
+Context: About 90 minutes were left for steps 2 to 13 of the plan.
+Decision: Build everything the brief requires in three larger steps (backend, frontend, submission), with fewer checkpoints. Cut what goes beyond the brief: the check evaluation with planted bugs, undo after delete, optimistic updates, the demo account, the concurrency test, PHPStan, the skills and lint-enforced frontend layers. They are listed in the README as next steps.
+Why: A complete app that meets every point of the brief is worth more than a polished half.
+
+### 2.1 Todo keys: a per-user counter, locked in a transaction
+
+Decision: Each user row stores the number of its latest todo key. Creating a todo runs in one transaction that locks the user row (`SELECT ... FOR UPDATE`), increments the counter and inserts the todo. The key is the prefix plus the zero-padded number (`ZEN00001`); prefix and digit count are parameters in `config/services.yaml`. A unique index on (owner, key) guards the result.
+Why: The brief forbids auto-increment, sequences and triggers for keys. A counter that only grows never hands out a key twice, even after a delete; computing "highest key + 1" would reuse the key of a deleted last todo. The row lock makes two parallel requests of the same user wait for each other instead of taking the same number.
+Rejected: Highest existing key + 1 (reuses keys, races). A global counter (keys are per user).
+
+### 2.2 Authentication: Symfony session in an HttpOnly cookie
+
+Decision: `json_login` on `POST /api/login`, the built-in logout on `POST /api/logout`, registration logs the user in. The session cookie is HttpOnly and SameSite=Lax. Unauthenticated API calls get JSON 401. Passwords are hashed with Symfony's `auto` hasher.
+Why: The brief asks for cookie auth without tokens in `localStorage`. The session is the standard Symfony way and needs no extra code. HttpOnly keeps the cookie away from JavaScript.
+CSRF: no separate token. SameSite=Lax stops other sites from sending the cookie with POST, PATCH and DELETE, and the API only accepts JSON bodies, which a cross-site form cannot send without a CORS preflight that the API does not allow.
+Rejected: JWT in `localStorage` (forbidden by the brief). A CSRF token (a bonus in the brief; time went to required features).
+
+### 2.3 API shape: one controller per action, request DTOs, one error format
+
+Decision: Requests map to small validated classes (`#[MapRequestPayload]`), responses are built by `TodoView` and `UserView`. Every error under `/api` has the shape `{"error": "...", "violations": {"field": ["message"]}}`. A todo is addressed by its key (`/api/todos/ZEN00001`); every query is scoped to the logged-in user, so another user's todo answers 404. Entities are not `final`, because Doctrine creates proxy subclasses of them.
+Why: The frontend can rely on one error shape and show field messages next to inputs. Scoping queries by owner makes it impossible to forget the ownership check in one endpoint. 404 instead of 403 does not reveal that the key exists.
+
+### 2.4 OpenAPI: a written file, checked by a test
+
+Decision: `backend/public/openapi.yaml`, served at http://localhost:8000/openapi.yaml. A test fails when a route is missing from the file or the file documents a route that does not exist.
+Why: Writing the schema by hand is quick for nine endpoints and keeps the backend free of documentation libraries. The test catches the usual problem of hand-written docs: drifting away from the code.
+Rejected: NelmioApiDocBundle (another dependency and attribute noise on every controller).
+
 ## Open
 
 - Text color `#7A869A` has a contrast of 3.68:1 on white, below WCAG AA (4.5:1). Decide in step 11.

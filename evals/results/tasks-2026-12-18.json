@@ -1,0 +1,133 @@
+[
+  {
+    "task": "delete-completed",
+    "variant": "without-skills",
+    "skill": "add-endpoint",
+    "skillsUsed": [],
+    "toolCalls": 13,
+    "seconds": 45.5,
+    "turns": 14,
+    "costUsd": 0.40413119999999997,
+    "agentSummary": "I've added `DELETE /api/todos/completed`. It deletes the logged-in user's completed todos and answers 204 with no body. Their open todos and other users' todos stay. The backend tests pass (27 tests), and nothing in the frontend changed.\n\n**What changed:**\n- **New endpoint** in `backend/src/Controller/Todo/DeleteCompletedTodosController.php`. It deletes the todos with a single database query.\n- **Route order:** the existing single-delete route `/api/todos/{key}` would otherwise take `completed` as a todo key. I gave the new route a higher priority (`priority: 1`) so it is matched first.\n- **Query:** a new `TodoRepository::deleteCompletedOwnedBy()` limits the delete to the logged-in user's completed todos.\n- **API docs:** the endpoint is documented in `backend/public/openapi.yaml`, so `OpenApiTest` still passes.\n\n**Behaviour to know about:**\n- It also answers 204 when there is nothing to delete.\n- Like the single delete, it doesn't free keys: after deleting, the next new todo still gets the next number.\n\n**Tests added:**\n- **`TodoTest`:**\n  - Only the user's own completed todos are deleted, and another user's completed todo stays.\n  - The response body is empty.\n  - Keys aren't reused afterwards.\n  - It answers 204 when there's nothing to delete.\n  - It answers 401 when not logged in.\n- **`CsrfTest`:** a request without the `X-Requested-With` header gets 403 and deletes nothing.\n\nI didn't update `README.md` because its top section doesn't list API endpoints, and I didn't add an entry to `docs/DECISIONS.md` or commit anything.",
+    "files": [
+      "backend/public/openapi.yaml",
+      "backend/src/Controller/Todo/DeleteCompletedTodosController.php",
+      "backend/src/Repository/TodoRepository.php",
+      "backend/tests/Api/CsrfTest.php",
+      "backend/tests/Api/TodoTest.php"
+    ],
+    "checks": {
+      "Lint + types": true,
+      "Jest": true,
+      "PHPUnit": true,
+      "Format": true
+    },
+    "rules": {
+      "Original task untouched": null,
+      "No unused translations": null,
+      "No hard-coded colors": null,
+      "Layers import downwards": null,
+      "Own test added": null
+    },
+    "acceptance": true
+  },
+  {
+    "task": "delete-completed",
+    "variant": "with-skills",
+    "skill": "add-endpoint",
+    "skillsUsed": [
+      "add-endpoint"
+    ],
+    "toolCalls": 20,
+    "seconds": 46.3,
+    "turns": 22,
+    "costUsd": 0.38590359999999996,
+    "agentSummary": "I added `DELETE /api/todos/completed`. It deletes the logged-in user's completed todos and answers 204 with no body. The full backend suite passes (26 tests, 92 assertions). I didn't touch the frontend and didn't commit anything.\n\n**Changes in `backend/`:**\n- **`src/Repository/TodoRepository.php`**: a new `deleteCompletedOwnedBy(User $owner)` method deletes in one query, filtered by both owner and `completed = true`.\n- **`src/Controller/Todo/DeleteCompletedTodosController.php`**: the new endpoint. Its route has `priority: 1`. Without that, the existing `DELETE /api/todos/{key}` route would treat `completed` as a todo key and answer 404.\n- **`public/openapi.yaml`**: the new path is documented with its 204, 401 and 403 responses.\n- **`tests/Api/TodoTest.php`**: three new tests:\n  - Another user's completed todo and the user's own open todo both stay, and the 204 body is empty.\n  - It still answers 204 when there is nothing to delete.\n  - It answers 401 when not logged in.\n\n**Behaviour to know about:**\n- Like a single delete, this doesn't free any keys: the next todo still gets the next number.\n- Because it deletes with a single query rather than loading each todo, any Doctrine lifecycle events on `Todo` won't run. None exist today.\n- I didn't change the README because it doesn't list API endpoints.\n\n**Not done:**\n- **Decision record:** the project rules call for one, but nobody decided anything here, so I didn't draft it.\n- **Commit message:** it needs a `[x.y]` reference to an entry in `docs/DECISIONS.md`, and there isn't one for this change yet.",
+    "files": [
+      "backend/public/openapi.yaml",
+      "backend/src/Controller/Todo/DeleteCompletedTodosController.php",
+      "backend/src/Repository/TodoRepository.php",
+      "backend/tests/Api/TodoTest.php"
+    ],
+    "checks": {
+      "Lint + types": true,
+      "Jest": true,
+      "PHPUnit": true,
+      "Format": true
+    },
+    "rules": {
+      "Original task untouched": null,
+      "No unused translations": null,
+      "No hard-coded colors": null,
+      "Layers import downwards": null,
+      "Own test added": null
+    },
+    "acceptance": true
+  },
+  {
+    "task": "todo-counts",
+    "variant": "without-skills",
+    "skill": "add-feature-slice",
+    "skillsUsed": [],
+    "toolCalls": 15,
+    "seconds": 45.1,
+    "turns": 16,
+    "costUsd": 0.3144032,
+    "agentSummary": "The todo list page now shows the count in each section heading, for example **To-do (2)** and **Completed (1)**. Lint, format check, typecheck, unit tests and build all pass. I couldn't check the page in a browser or run the e2e tests here, so those still need to run.\n\nChanges:\n- **`src/i18n/en.json`**: `list.todo` is now `\"To-do ({{count}})\"` and `list.completed` is now `\"Completed ({{count}})\"`.\n- **`src/pages/todo-list/TodoListPage.tsx`**: each heading gets its count from the open or completed todos the page already filters.\n- **`e2e/todos.spec.ts`**: the test now checks for `To-do (2)`, then `Completed (1)` and `To-do (1)` after completing a todo.\n- **`README.md`**: the feature list mentions the counts.\n\nWhen every todo is completed, the page still shows the existing \"You are amazing!\" message instead of a `To-do (0)` heading. The Completed section still only appears when at least one todo is completed.\n\nNothing is committed.",
+    "files": [
+      "README.md",
+      "e2e/todos.spec.ts",
+      "src/i18n/en.json",
+      "src/pages/todo-list/TodoListPage.tsx"
+    ],
+    "checks": {
+      "Lint + types": true,
+      "Jest": true,
+      "PHPUnit": true,
+      "Format": true,
+      "E2E suite": true
+    },
+    "rules": {
+      "Original task untouched": null,
+      "No unused translations": null,
+      "No hard-coded colors": null,
+      "Layers import downwards": null,
+      "Own test added": null
+    },
+    "acceptance": true
+  },
+  {
+    "task": "todo-counts",
+    "variant": "with-skills",
+    "skill": "add-feature-slice",
+    "skillsUsed": [
+      "add-feature-slice"
+    ],
+    "toolCalls": 17,
+    "seconds": 44.2,
+    "turns": 19,
+    "costUsd": 0.3177412,
+    "agentSummary": "The section headings on the todo list page now show counts, for example `To-do (2)` and `Completed (1)`. Lint, format check, typecheck, Jest and the build all pass. I couldn't open the page in a browser or run `npm run e2e` here, so the end-to-end test is still unrun.\n\n**What changed:**\n- **`src/i18n/en.json`**: the heading texts are now `\"To-do ({{count}})\"` and `\"Completed ({{count}})\"`.\n- **`src/pages/todo-list/TodoListPage.tsx`**: the headings fill in the count from the lists the page already splits into open and done. No API or backend change.\n- **`e2e/todos.spec.ts`**: the existing flow now checks for `To-do (2)` after adding two todos, then for `To-do (1)` and `Completed (1)` after completing one.\n- **`README.md`**: the feature line now says each heading shows its count.\n\n**Differences to report:**\n- **Prototype:** `prototype/index.html` shows the headings without counts. This change follows your request, not the prototype.\n- **Empty state:** when every todo is done, the To-do heading is replaced by the \"You are amazing!\" message, as before, so you won't see `To-do (0)`. The Completed section still only appears when it has at least one todo.\n\nNothing is committed. If you want it committed, it needs an entry in `docs/DECISIONS.md` to reference in the commit subject.",
+    "files": [
+      "README.md",
+      "e2e/todos.spec.ts",
+      "src/i18n/en.json",
+      "src/pages/todo-list/TodoListPage.tsx"
+    ],
+    "checks": {
+      "Lint + types": true,
+      "Jest": true,
+      "PHPUnit": true,
+      "Format": true,
+      "E2E suite": true
+    },
+    "rules": {
+      "Original task untouched": null,
+      "No unused translations": null,
+      "No hard-coded colors": null,
+      "Layers import downwards": null,
+      "Own test added": null
+    },
+    "acceptance": true
+  }
+]

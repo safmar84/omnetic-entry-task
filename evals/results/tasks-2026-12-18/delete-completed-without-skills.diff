@@ -1,0 +1,159 @@
+diff --git a/backend/public/openapi.yaml b/backend/public/openapi.yaml
+index 8292a7e..1423c92 100644
+--- a/backend/public/openapi.yaml
++++ b/backend/public/openapi.yaml
+@@ -128,6 +128,17 @@ paths:
+         '400': { $ref: '#/components/responses/BadRequest' }
+         '401': { $ref: '#/components/responses/Unauthorized' }
+         '422': { $ref: '#/components/responses/ValidationFailed' }
++  /api/todos/completed:
++    delete:
++      tags: [Todos]
++      summary: Delete all completed todos
++      description: |
++        Deletes every completed todo of the logged-in user. Todos that are not completed stay.
++        Succeeds also when there is nothing to delete. Keys of deleted todos are not reused.
++      responses:
++        '403': { $ref: '#/components/responses/Forbidden' }
++        '204': { description: Deleted. }
++        '401': { $ref: '#/components/responses/Unauthorized' }
+   /api/todos/{key}:
+     parameters:
+       - name: key
+diff --git a/backend/src/Controller/Todo/DeleteCompletedTodosController.php b/backend/src/Controller/Todo/DeleteCompletedTodosController.php
+new file mode 100644
+index 0000000..fc6cfa7
+--- /dev/null
++++ b/backend/src/Controller/Todo/DeleteCompletedTodosController.php
+@@ -0,0 +1,30 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Controller\Todo;
++
++use App\Entity\User;
++use App\Repository\TodoRepository;
++use Symfony\Component\HttpFoundation\Response;
++use Symfony\Component\Routing\Attribute\Route;
++use Symfony\Component\Security\Http\Attribute\CurrentUser;
++
++/**
++ * Like a single delete, this does not free any keys: the user's counter keeps its value.
++ * The priority puts this route before `/api/todos/{key}`, which would otherwise take "completed" as a key.
++ */
++final class DeleteCompletedTodosController
++{
++    public function __construct(private readonly TodoRepository $todos)
++    {
++    }
++
++    #[Route('/api/todos/completed', name: 'api_todos_delete_completed', methods: ['DELETE'], priority: 1)]
++    public function __invoke(#[CurrentUser] User $user): Response
++    {
++        $this->todos->deleteCompletedOwnedBy($user);
++
++        return new Response(null, Response::HTTP_NO_CONTENT);
++    }
++}
+diff --git a/backend/src/Repository/TodoRepository.php b/backend/src/Repository/TodoRepository.php
+index 97973cc..3e30982 100644
+--- a/backend/src/Repository/TodoRepository.php
++++ b/backend/src/Repository/TodoRepository.php
+@@ -33,4 +33,18 @@ final class TodoRepository extends ServiceEntityRepository
+     {
+         return $this->findOneBy(['owner' => $owner, 'key' => $key]);
+     }
++
++    /**
++     * @return int the number of deleted todos
++     */
++    public function deleteCompletedOwnedBy(User $owner): int
++    {
++        return (int) $this->createQueryBuilder('todo')
++            ->delete()
++            ->where('todo.owner = :owner')
++            ->andWhere('todo.completed = true')
++            ->setParameter('owner', $owner)
++            ->getQuery()
++            ->execute();
++    }
+ }
+diff --git a/backend/tests/Api/CsrfTest.php b/backend/tests/Api/CsrfTest.php
+index 1c5c772..df14e64 100644
+--- a/backend/tests/Api/CsrfTest.php
++++ b/backend/tests/Api/CsrfTest.php
+@@ -16,6 +16,18 @@ final class CsrfTest extends ApiTestCase
+         self::assertSame([], $this->json('GET', '/api/todos'));
+     }
+ 
++    public function testRejectsDeletingCompletedTodosWithoutTheHeader(): void
++    {
++        $this->registerAs('anette');
++        $this->json('POST', '/api/todos', ['title' => 'Done']);
++        $this->json('PATCH', '/api/todos/ZEN00001', ['completed' => true]);
++
++        $this->requestWithoutHeader('DELETE', '/api/todos/completed', []);
++
++        self::assertResponseStatusCodeSame(403);
++        self::assertCount(1, $this->json('GET', '/api/todos') ?? []);
++    }
++
+     public function testRejectsLoginWithoutTheHeader(): void
+     {
+         $this->registerAs('anette', 'correct horse');
+diff --git a/backend/tests/Api/TodoTest.php b/backend/tests/Api/TodoTest.php
+index 32b8ad2..8d37405 100644
+--- a/backend/tests/Api/TodoTest.php
++++ b/backend/tests/Api/TodoTest.php
+@@ -92,6 +92,50 @@ final class TodoTest extends ApiTestCase
+         self::assertSame('Final', $shown['title'] ?? null);
+     }
+ 
++    public function testDeletesOnlyOwnCompletedTodos(): void
++    {
++        $this->registerAs('anette');
++        $this->json('POST', '/api/todos', ['title' => 'Hers, done']);
++        $this->json('PATCH', '/api/todos/ZEN00001', ['completed' => true]);
++        $this->logout();
++
++        $this->registerAs('eddie');
++        $this->json('POST', '/api/todos', ['title' => 'Done']);
++        $this->json('POST', '/api/todos', ['title' => 'Open']);
++        $this->json('POST', '/api/todos', ['title' => 'Also done']);
++        $this->json('PATCH', '/api/todos/ZEN00001', ['completed' => true]);
++        $this->json('PATCH', '/api/todos/ZEN00003', ['completed' => true]);
++
++        $this->json('DELETE', '/api/todos/completed');
++        self::assertResponseStatusCodeSame(204);
++        self::assertSame('', $this->client->getResponse()->getContent());
++        self::assertSame(['Open'], array_column($this->json('GET', '/api/todos') ?? [], 'title'));
++        $next = $this->json('POST', '/api/todos', ['title' => 'Next']);
++        self::assertSame('ZEN00004', $next['key'] ?? null);
++        $this->logout();
++
++        $this->json('POST', '/api/login', ['username' => 'anette', 'password' => 'correct horse']);
++        self::assertSame(['Hers, done'], array_column($this->json('GET', '/api/todos') ?? [], 'title'));
++    }
++
++    public function testDeletingCompletedTodosWhenThereAreNoneIs204(): void
++    {
++        $this->registerAs('anette');
++        $this->json('POST', '/api/todos', ['title' => 'Open']);
++
++        $this->json('DELETE', '/api/todos/completed');
++
++        self::assertResponseStatusCodeSame(204);
++        self::assertCount(1, $this->json('GET', '/api/todos') ?? []);
++    }
++
++    public function testDeletingCompletedTodosNeedsLogin(): void
++    {
++        $this->json('DELETE', '/api/todos/completed');
++
++        self::assertResponseStatusCodeSame(401);
++    }
++
+     public function testRejectsABlankTitle(): void
+     {
+         $this->registerAs('anette');

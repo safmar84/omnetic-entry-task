@@ -1,0 +1,69 @@
+diff --git a/README.md b/README.md
+index ee24509..f1077d6 100644
+--- a/README.md
++++ b/README.md
+@@ -13,7 +13,8 @@ What you can do:
+ 
+ - register and log in; the session lives in an HttpOnly cookie, ends after 60 minutes of inactivity,
+   and changes are protected against CSRF
+-- see your todos split into To-do and Completed, with quick actions to complete, edit or delete
++- see your todos split into To-do and Completed, each heading with its count, and quick actions to
++  complete, edit or delete
+ - open a todo at its own address (`/todos/ZEN00001`) to read, edit, complete or delete it
+ - create todos with a title and an optional description
+ 
+diff --git a/e2e/todos.spec.ts b/e2e/todos.spec.ts
+index 708d32d..34de54f 100644
+--- a/e2e/todos.spec.ts
++++ b/e2e/todos.spec.ts
+@@ -11,9 +11,12 @@ test('creates, completes, edits and deletes todos', async ({page}) => {
+   await addTodo(page, 'Meeting with Isabelle');
+   await expect(page.getByText('ZEN00002')).toBeVisible();
+ 
++  await expect(page.getByRole('heading', {name: 'To-do (2)'})).toBeVisible();
++
+   await page.getByRole('button', {name: 'More actions for Lunch with Eddie'}).click();
+   await page.getByRole('menuitem', {name: 'Complete'}).click();
+-  await expect(page.getByRole('heading', {name: 'Completed'})).toBeVisible();
++  await expect(page.getByRole('heading', {name: 'To-do (1)'})).toBeVisible();
++  await expect(page.getByRole('heading', {name: 'Completed (1)'})).toBeVisible();
+ 
+   await page.getByText('Meeting with Isabelle').click();
+   await page.waitForURL('**/todos/ZEN00002');
+diff --git a/src/i18n/en.json b/src/i18n/en.json
+index 52fd178..940d1b4 100644
+--- a/src/i18n/en.json
++++ b/src/i18n/en.json
+@@ -23,8 +23,8 @@
+   "register.toLogin": "Log in",
+   "list.greeting": "Hello {{name}}!",
+   "list.add": "Add task",
+-  "list.todo": "To-do",
+-  "list.completed": "Completed",
++  "list.todo": "To-do ({{count}})",
++  "list.completed": "Completed ({{count}})",
+   "list.emptyTitle": "You are amazing!",
+   "list.emptyText": "There is no more task to do.",
+   "todo.more": "More actions for {{title}}",
+diff --git a/src/pages/todo-list/TodoListPage.tsx b/src/pages/todo-list/TodoListPage.tsx
+index fff4d82..612d9fc 100644
+--- a/src/pages/todo-list/TodoListPage.tsx
++++ b/src/pages/todo-list/TodoListPage.tsx
+@@ -71,7 +71,7 @@ export function TodoListPage() {
+         {todos &&
+           (open.length ? (
+             <div className={styles.section}>
+-              <h2>{t('list.todo')}</h2>
++              <h2>{t('list.todo', {count: open.length})}</h2>
+               <ul>{open.map(item)}</ul>
+             </div>
+           ) : (
+@@ -82,7 +82,7 @@ export function TodoListPage() {
+           ))}
+         {done.length > 0 && (
+           <div className={styles.section}>
+-            <h2>{t('list.completed')}</h2>
++            <h2>{t('list.completed', {count: done.length})}</h2>
+             <ul>{done.map(item)}</ul>
+           </div>
+         )}

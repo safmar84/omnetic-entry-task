@@ -65,7 +65,7 @@ rest on this project, so every part can be shown working on code the reviewers k
     of `check-against-prototype` (decision 5.2), written from the conventions of this project.
   - Done when: `decision-record` has been used on a real decision; the other two are run by the
     eval tasks of step 10.
-- [ ] **10. Evals**
+- [x] **10. Evals**
   - Check evaluation ("What I would do next", item 1): plant typical bugs and measure which of them
     the tests, the hooks and an AI review catch.
   - Agent task eval: a few small tasks run without supervision (`claude -p` in a clean worktree),

@@ -36,7 +36,6 @@
   "todo.delete": "Delete",
   "todo.noDescription": "No description.",
   "todo.notFound": "This task does not exist.",
-  "todo.backToList": "Back to tasks",
   "form.newTitle": "New task",
   "form.name": "Task name",
   "form.description": "Description (Optional)",

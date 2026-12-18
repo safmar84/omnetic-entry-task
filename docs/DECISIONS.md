@@ -210,3 +210,19 @@ Context: The job ad asks to see my agentic setup: agent configs, `AGENTS.md`, ev
 Decision: No public skills. The setup grew with the project instead: `AGENTS.md` with working rules taken from how I work, rules scoped to `backend/` and `src/` in `.claude/rules/` that record only decisions made here, tests and checks as the feedback loop, and this decision log. Three project skills were planned (`add-endpoint`, `add-feature-slice`, `check-against-prototype`) and moved to "What I would do next" because of the deadline.
 Why: The ad asks for my setup, not someone else's; downloaded skills show nothing about how I work, and other candidates can download the same ones. They are long, fill the agent's context with rules I did not choose and could not defend in the interview, and age quickly with fast-moving libraries, where reading the current documentation serves the agent better. Rules written from real decisions stay short, and each of them has a reason in this file.
 Rejected: Generic React, PHP or Symfony skills from the internet.
+
+## Step 5: Agentic setup, after submission
+
+### 5.1 Post-submission work on a separate branch
+
+Context: The task was submitted at commit `16cc5dc`. Before the interview I want to build the rest of the agentic setup the job ad asks about, on this project.
+Decision: The work goes to the `agentic-setup` branch; `main` stays as submitted. A note at the top of the README on the branch says so and points to the plan.
+Why: Commits on `main` after the deadline could look like changes to the submitted solution. A separate branch keeps the submission clean and shows the extra work openly, with its own plan and decisions.
+Rejected: Committing to `main`. Building the setup in a separate personal repository (project skills and evals only make sense with this project's code, and the reviewers already know it).
+
+### 5.2 Scope: hooks, end-to-end test, browser access, skills and evals
+
+Context: Decision 4.1 covered rules and planned three skills; evals, MCP and automatic feedback were missing.
+Decision: All steps 6 to 11 of the plan. Hooks run the backend tests only when `backend/` changed. The skills are `add-endpoint`, `add-feature-slice` and `decision-record`; `decision-record` replaces `check-against-prototype`.
+Why: Each step covers one part of the ad's list, and together they let the setup be shown working rather than described. The backend tests run in Docker and take seconds, so running them after frontend-only work would slow every task for nothing. `check-against-prototype` had no clear, checkable result; `decision-record` turns a step I repeat after every decision into a skill, in the format this log already uses.
+Rejected: `check-against-prototype` (hard to define and to prove useful). Running all checks after every task.

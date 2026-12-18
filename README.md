@@ -2,6 +2,10 @@
 
 ![Zentask](./src/assets/readme/banner.png)
 
+> **Branch `agentic-setup`:** work done after the submission, as preparation for the interview.
+> The submitted version is `main` (commit `16cc5dc`). What was added and why is in
+> [docs/PLAN.md](./docs/PLAN.md) and [docs/DECISIONS.md](./docs/DECISIONS.md), step 5 onwards.
+
 A full-stack todo app built as the Omnetic entry task. Users register, log in and manage their own
 todos. Every todo gets a Jira-like key such as `ZEN00001` that is never reused.
 

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "delete-completed",
+    "area": "backend",
+    "skill": "add-endpoint",
+    "acceptance": {"file": "AcceptanceTest.php", "to": "backend/tests/Api/AcceptanceTest.php"}
+  },
+  {
+    "id": "todo-counts",
+    "area": "frontend",
+    "skill": "add-feature-slice",
+    "acceptance": {"file": "acceptance.spec.ts", "to": "e2e/acceptance.spec.ts"}
+  }
+]

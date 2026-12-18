@@ -31,3 +31,27 @@ just suspicious. Results go to `results/`.
 To add a bug: change the code in a worktree, save `git diff` as `checks/bugs/<id>.patch`, and add
 its description to `checks/bugs.json`. The description is given only to the judge, never to the
 reviewer.
+
+## Agent task evaluation
+
+```bash
+npm run eval:tasks -- --no-agent     # score the untouched code: tests the eval, costs nothing
+npm run eval:tasks                   # every task, without and with the project skills
+npm run eval:tasks -- --only todo-counts --variant with-skills
+```
+
+Each task in `tasks/` has a prompt (`task.md`) and a hidden acceptance test. For every task and
+variant the script starts a clean worktree, removes `.claude/skills/` for the `without-skills`
+variant, and runs Claude Code unattended (`claude -p`, edits accepted, a fixed list of allowed
+commands, hooks on, MCP off, at most $3 and 60 turns). Then it scores the result with scripts:
+
+- the project checks: lint and types, Prettier, Jest, PHPUnit, and for frontend tasks the
+  end-to-end suite against the worktree's frontend on port 5174;
+- the hidden acceptance test, copied in only after the agent has finished;
+- project rules: the README "Original task" untouched, no unused translations, no hard-coded
+  colors, imports only to lower layers, a test added by the agent.
+
+In the worktree the agent runs PHP with `node evals/backend.mjs <args>`, a one-off container with
+the worktree's code, because `docker compose exec backend` would run the main checkout. Migrations
+and schema commands are blocked, so the dev database stays as it is. The diff of every run is saved
+next to the results.

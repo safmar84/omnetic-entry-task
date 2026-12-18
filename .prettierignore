@@ -55,3 +55,6 @@ prototype
 /test-results
 /playwright-report
 /.playwright-mcp
+
+# Generated eval results
+/evals/results

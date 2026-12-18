@@ -17,7 +17,8 @@
     "lint": "eslint -c ./.eslintrc.json .",
     "format:check": "prettier --check .",
     "e2e": "playwright test",
-    "eval:checks": "node evals/checks/run.mjs"
+    "eval:checks": "node evals/checks/run.mjs",
+    "eval:tasks": "node evals/tasks/run.mjs"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.16.0",

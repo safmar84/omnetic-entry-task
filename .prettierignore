@@ -50,3 +50,7 @@ prototype
 
 # The backend has its own tooling (PHPUnit)
 /backend
+
+# Playwright output
+/test-results
+/playwright-report

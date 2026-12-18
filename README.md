@@ -50,6 +50,7 @@ npm run lint           # ESLint
 npm run format:check   # Prettier
 npm run typecheck      # TypeScript
 npm run build          # production build
+npm run e2e            # end-to-end tests in Chromium (needs the backend running)
 
 docker compose exec backend php bin/phpunit   # backend tests (with the stack running)
 ```

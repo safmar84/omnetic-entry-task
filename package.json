@@ -15,7 +15,8 @@
     "eslint": "eslint --cache --fix -c ./.eslintrc.json .",
     "typecheck": "tsc --project tsconfig.json --noEmit",
     "lint": "eslint -c ./.eslintrc.json .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.16.0",
@@ -48,6 +49,7 @@
     "@babel/preset-env": "^7.28.5",
     "@babel/preset-react": "^7",
     "@babel/preset-typescript": "^7.27.0",
+    "@playwright/test": "^1.66.1",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",

@@ -53,7 +53,7 @@ rest on this project, so every part can be shown working on code the reviewers k
     the checks of the part it changed; backend tests run only when `backend/` changed.
   - Done when: a deliberate lint error and a failing test are reported back to the agent without
     being asked.
-- [ ] **7. End-to-end test in the repository**
+- [x] **7. End-to-end test in the repository**
   - The Playwright flow from decision 3.4 as a committed test with one command to run it.
   - Done when: the test passes against `docker compose up` and fails on a broken flow.
 - [ ] **8. Browser access for the agent (Playwright MCP)**

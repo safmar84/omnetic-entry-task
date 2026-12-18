@@ -39,6 +39,7 @@ A full-stack todo app built as the Omnetic entry task. The brief is the "Origina
 - `npm run prettify` - format with Prettier (writes files)
 - `npm run typecheck` - TypeScript check, no emit
 - `npm run build` - production build
+- `npm run e2e` - end-to-end tests in Chromium (Playwright); needs the backend running, starts the dev server itself
 
 Backend (from the repository root):
 
@@ -51,3 +52,4 @@ All checks must pass before a change is done:
 
 - Frontend: `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`
 - Backend: `docker compose exec backend php bin/phpunit`
+- After a change in what the user sees or does: `npm run e2e`

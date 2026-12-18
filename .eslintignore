@@ -57,3 +57,4 @@ prototype
 # Playwright output
 /test-results
 /playwright-report
+/.playwright-mcp

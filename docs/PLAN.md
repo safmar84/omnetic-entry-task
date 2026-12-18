@@ -56,7 +56,7 @@ rest on this project, so every part can be shown working on code the reviewers k
 - [x] **7. End-to-end test in the repository**
   - The Playwright flow from decision 3.4 as a committed test with one command to run it.
   - Done when: the test passes against `docker compose up` and fails on a broken flow.
-- [ ] **8. Browser access for the agent (Playwright MCP)**
+- [x] **8. Browser access for the agent (Playwright MCP)**
   - The Playwright MCP server in `.mcp.json`, so the agent can open the app and check a UI change
     itself.
   - Done when: the agent verifies a small UI change in the browser on its own.

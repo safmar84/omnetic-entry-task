@@ -55,3 +55,7 @@ dev--*generated*
 # Playwright output
 /test-results
 /playwright-report
+/.playwright-mcp
+
+# Personal Claude Code settings (approved MCP servers, permissions)
+/.claude/settings.local.json

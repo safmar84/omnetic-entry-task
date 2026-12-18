@@ -52,4 +52,4 @@ All checks must pass before a change is done:
 
 - Frontend: `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`
 - Backend: `docker compose exec backend php bin/phpunit`
-- After a change in what the user sees or does: `npm run e2e`
+- After a change in what the user sees or does: open the app with the `playwright` MCP server (`.mcp.json`) and check the change yourself, then run `npm run e2e`

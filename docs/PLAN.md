@@ -48,7 +48,7 @@ rest on this project, so every part can be shown working on code the reviewers k
 - [ ] **5. Branch and plan**
   - This plan, a note at the top of `README.md` that the branch is post-submission work.
   - Done when: the plan and its decisions are reviewed.
-- [ ] **6. Automatic checks for the agent (hooks)**
+- [x] **6. Automatic checks for the agent (hooks)**
   - After the agent edits a file: lint and format check of that file. Before the agent finishes:
     the checks of the part it changed; backend tests run only when `backend/` changed.
   - Done when: a deliberate lint error and a failing test are reported back to the agent without

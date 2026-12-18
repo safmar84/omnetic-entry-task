@@ -45,6 +45,8 @@ Backend (from the repository root):
 - `docker compose up -d` - start the backend (http://localhost:8000) and the database
 - `docker compose exec backend php bin/phpunit` - backend tests
 
+Claude Code runs these checks itself through hooks in `.claude/settings.json`: the changed file after every edit, and the checks of the changed parts before it finishes. Other agents run the commands below by hand.
+
 All checks must pass before a change is done:
 
 - Frontend: `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`

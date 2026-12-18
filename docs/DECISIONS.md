@@ -226,3 +226,13 @@ Context: Decision 4.1 covered rules and planned three skills; evals, MCP and aut
 Decision: All steps 6 to 11 of the plan. Hooks run the backend tests only when `backend/` changed. The skills are `add-endpoint`, `add-feature-slice` and `decision-record`; `decision-record` replaces `check-against-prototype`.
 Why: Each step covers one part of the ad's list, and together they let the setup be shown working rather than described. The backend tests run in Docker and take seconds, so running them after frontend-only work would slow every task for nothing. `check-against-prototype` had no clear, checkable result; `decision-record` turns a step I repeat after every decision into a skill, in the format this log already uses.
 Rejected: `check-against-prototype` (hard to define and to prove useful). Running all checks after every task.
+
+## Step 6: Automatic checks for the agent
+
+### 6.1 Hooks report problems to the agent, they do not fix them
+
+Context: The checks in `AGENTS.md` ran only when the agent or I remembered to run them.
+Decision: Two Claude Code hooks in `.claude/settings.json`, written in Node in `.claude/hooks/`. After every edit, the edited file is checked: ESLint and Prettier outside `backend/`, `php -l` in the container for PHP. Before the agent finishes, the checks of the uncommitted changes run: Prettier for any change outside `backend/`, lint, types and Jest when code outside `backend/` changed, PHPUnit when `backend/` changed (decision 5.2). Failures go back to the agent. If they still fail after one retry, the agent may stop and I see a warning. When the backend is not running, its checks are skipped with a warning.
+Why: The agent sees a problem right after it makes it, not at the end or in my review. Checking only the edited file keeps the per-edit hook at about two seconds. Reporting instead of fixing keeps every change made by the agent, where it shows in the conversation. Blocking once avoids a loop on a problem the agent cannot fix; Claude Code's own limit is eight retries. A stopped Docker is a problem of the environment, not of the code.
+Verified: with prepared hook input: a `var` in a new file was reported after the edit; before finishing, the same lint error and a failing test were reported, then turned into a warning on the retry; a backend change with Docker stopped gave a warning; a clean tree passed.
+Rejected: Formatting files automatically in the hook (changes the file behind the agent's back). Running the build before finishing (slow; types are already checked). Bash scripts (JSON input without `jq`).

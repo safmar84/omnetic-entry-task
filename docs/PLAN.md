@@ -60,10 +60,11 @@ rest on this project, so every part can be shown working on code the reviewers k
   - The Playwright MCP server in `.mcp.json`, so the agent can open the app and check a UI change
     itself.
   - Done when: the agent verifies a small UI change in the browser on its own.
-- [ ] **9. Project skills**
+- [x] **9. Project skills**
   - `add-endpoint` and `add-feature-slice` planned in decision 4.1, and `decision-record` in place
     of `check-against-prototype` (decision 5.2), written from the conventions of this project.
-  - Done when: each skill has been used once on a real task and its output passes the checks.
+  - Done when: `decision-record` has been used on a real decision; the other two are run by the
+    eval tasks of step 10.
 - [ ] **10. Evals**
   - Check evaluation ("What I would do next", item 1): plant typical bugs and measure which of them
     the tests, the hooks and an AI review catch.

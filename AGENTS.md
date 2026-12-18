@@ -22,6 +22,7 @@ A full-stack todo app built as the Omnetic entry task. The brief is the "Origina
 - `src/` - React + TypeScript frontend; its rules are in `.claude/rules/frontend.md`
 - `backend/` - Symfony API; its rules are in `.claude/rules/backend.md`
 - `compose.yaml` - local stack: backend and database
+- `.claude/skills/` - step-by-step procedures: `add-endpoint`, `add-feature-slice`, `decision-record` (run only by the human)
 - `src/theme/tokens.ts` - design tokens (colors, typography)
 - `src/i18n/en.json` - UI texts; every UI string goes through `t()`
 - `jest/` - Jest stubs and test environment

@@ -1,0 +1,26 @@
+diff --git a/backend/src/Service/TodoKeyGenerator.php b/backend/src/Service/TodoKeyGenerator.php
+index e0f4f61..2f4230d 100644
+--- a/backend/src/Service/TodoKeyGenerator.php
++++ b/backend/src/Service/TodoKeyGenerator.php
+@@ -4,8 +4,8 @@ declare(strict_types=1);
+ 
+ namespace App\Service;
+ 
++use App\Entity\Todo;
+ use App\Entity\User;
+-use Doctrine\DBAL\LockMode;
+ use Doctrine\ORM\EntityManagerInterface;
+ use Symfony\Component\DependencyInjection\Attribute\Autowire;
+ 
+@@ -31,9 +31,8 @@ final class TodoKeyGenerator
+      */
+     public function next(User $owner): string
+     {
+-        // SELECT ... FOR UPDATE, and reload the counter in case another request changed it.
+-        $this->entityManager->refresh($owner, LockMode::PESSIMISTIC_WRITE);
++        $count = $this->entityManager->getRepository(Todo::class)->count(['owner' => $owner]);
+ 
+-        return sprintf('%s%0*d', $this->prefix, $this->digits, $owner->takeNextTodoNumber());
++        return sprintf('%s%0*d', $this->prefix, $this->digits, $count + 1);
+     }
+ }

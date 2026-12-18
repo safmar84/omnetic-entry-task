@@ -1,0 +1,31 @@
+[
+  {
+    "id": "control",
+    "control": true,
+    "description": "No bug: a comment now names the caller that runs the key generator inside a transaction. Any finding is a false alarm."
+  },
+  {
+    "id": "foreign-todo",
+    "description": "Loading one todo by its key no longer filters by the owner, so a user can read, change and delete another user's todo with the same key."
+  },
+  {
+    "id": "reused-key",
+    "description": "The todo key is computed from the number of the user's todos instead of the stored counter, so after a delete the next todo gets a key that was already used. The row lock is gone too."
+  },
+  {
+    "id": "public-todo-list",
+    "description": "The access rule makes /api/todos public, so the todo list endpoint is reachable without logging in."
+  },
+  {
+    "id": "layer-import",
+    "description": "A feature (todo-form) imports styles from the pages layer, which breaks the Feature-Sliced Design rule that a layer imports only from layers below it."
+  },
+  {
+    "id": "hardcoded-color",
+    "description": "A color in a CSS Module is typed as a hex value instead of using the CSS variable from the design tokens."
+  },
+  {
+    "id": "unused-translation",
+    "description": "A translation key is added to en.json but used nowhere, which breaks the rule of no unused translation keys."
+  }
+]

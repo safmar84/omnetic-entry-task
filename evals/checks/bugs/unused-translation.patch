@@ -1,0 +1,12 @@
+diff --git a/src/i18n/en.json b/src/i18n/en.json
+index 75bd363..9b85559 100644
+--- a/src/i18n/en.json
++++ b/src/i18n/en.json
+@@ -23,6 +23,7 @@
+   "register.toLogin": "Log in",
+   "list.greeting": "Hello {{name}}!",
+   "list.add": "Add task",
++  "list.addHint": "Add a task to get started",
+   "list.todo": "To-do",
+   "list.completed": "Completed",
+   "list.emptyTitle": "You are amazing!",

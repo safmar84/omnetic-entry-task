@@ -1,0 +1,13 @@
+diff --git a/src/entities/todo/ui/TodoItem.module.css b/src/entities/todo/ui/TodoItem.module.css
+index cd8d05a..0e3fc41 100644
+--- a/src/entities/todo/ui/TodoItem.module.css
++++ b/src/entities/todo/ui/TodoItem.module.css
+@@ -27,7 +27,7 @@
+ }
+ 
+ .done .title {
+-  color: var(--text-tertiary);
++  color: #7a869a;
+ }
+ 
+ .key {

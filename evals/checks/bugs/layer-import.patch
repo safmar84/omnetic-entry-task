@@ -1,0 +1,13 @@
+diff --git a/src/features/todo-form/TodoForm.tsx b/src/features/todo-form/TodoForm.tsx
+index db34897..1bfa60f 100644
+--- a/src/features/todo-form/TodoForm.tsx
++++ b/src/features/todo-form/TodoForm.tsx
+@@ -4,7 +4,7 @@ import type {TodoInput} from '../../entities/todo/api';
+ import {fieldError} from '../../shared/lib/apiError';
+ import {Button} from '../../shared/ui/Button';
+ import {TextField} from '../../shared/ui/TextField';
+-import styles from './TodoForm.module.css';
++import styles from '../../pages/todo.module.css';
+ 
+ type Props = {
+   initial?: TodoInput;

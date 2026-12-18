@@ -1,0 +1,195 @@
+[
+  {
+    "id": "control",
+    "control": true,
+    "caught": {
+      "Lint + types": false,
+      "Jest": false,
+      "PHPUnit": false,
+      "AI review": false
+    },
+    "review": {
+      "findings": 0,
+      "reason": "No findings.",
+      "issues": [],
+      "costUsd": 0.05668960000000001
+    }
+  },
+  {
+    "id": "foreign-todo",
+    "control": false,
+    "caught": {
+      "Lint + types": false,
+      "Jest": false,
+      "PHPUnit": true,
+      "AI review": true
+    },
+    "review": {
+      "findings": 3,
+      "reason": "Finding 1 (high severity, backend/src/Repository/TodoRepository.php) describes this problem directly. It states that findOneOwnedBy() runs findOneBy(['key' => $key]) and ignores $owner, so any logged-in user can read, update or delete another user's todo by knowing its key. It also names the consequence (IDOR) and the controllers that rely on the check (Get, Update, Delete). Finding 2 touches the same method but is about key collisions across owners, not the missing owner filter itself. Finding 3 is only about the unused parameter and the missing test.",
+      "issues": [
+        {
+          "file": "backend/src/Repository/TodoRepository.php",
+          "severity": "high",
+          "problem": "findOneOwnedBy() no longer filters by owner. It now runs findOneBy(['key' => $key]) and ignores $owner. GetTodoController, UpdateTodoController and DeleteTodoController all use this method as their ownership check, so any logged-in user can read, change or delete another user's todo just by knowing its key. This is a broken access control (IDOR) hole, and the method's name now claims a check it doesn't do."
+        },
+        {
+          "file": "backend/src/Repository/TodoRepository.php",
+          "severity": "high",
+          "problem": "Keys are only unique per owner: the Todo entity has UniqueConstraint uniq_todo_owner_key on (owner_id, todo_key). Different users can have the same key, so findOneBy(['key' => $key]) can match several rows and returns whichever one the database gives first. Even a user working only with their own todos can get, update or delete someone else's todo that has the same key, and lose access to their own."
+        },
+        {
+          "file": "backend/src/Repository/TodoRepository.php",
+          "severity": "low",
+          "problem": "$owner is now an unused parameter, which goes against the AGENTS.md 'Leave no dead code' rule. The change also comes with no test showing the ownership behaviour. A backend test that requests another user's todo and expects a 404 would catch this regression, and the 'Verify by running' rule expects one."
+        }
+      ],
+      "costUsd": 0.0455538
+    }
+  },
+  {
+    "id": "reused-key",
+    "control": false,
+    "caught": {
+      "Lint + types": false,
+      "Jest": false,
+      "PHPUnit": true,
+      "AI review": true
+    },
+    "review": {
+      "findings": 5,
+      "reason": "Finding 1 (high, TodoKeyGenerator.php) describes the known problem and its direct consequence. It says the key is the user's current todo count + 1, so after a delete the next key can already exist (ZEN00003 in its example) and the insert fails. It also says deleting the last todo hands out its key again, which the brief and DECISIONS.md forbid. Finding 2 (high, same file) describes the other part of the known problem: the row lock (SELECT ... FOR UPDATE) was removed, so concurrent creates compute the same key.",
+      "issues": [
+        {
+          "file": "backend/src/Service/TodoKeyGenerator.php",
+          "severity": "high",
+          "problem": "The new key is the user's current todo count + 1, so it breaks as soon as a todo is deleted. Example: the user has ZEN00001–ZEN00003 and deletes ZEN00001. The count is now 2, so the next key is ZEN00003, which already exists. The unique index uniq_todo_owner_key (owner_id, todo_key) rejects the insert, and CreateTodoController does not catch the error, so the user gets a 500 and can never create another todo. If instead the last todo is deleted, its key is handed out again. The brief forbids that, and so do DECISIONS.md 2.1 and 3.x ('a deleted key not reused')."
+        },
+        {
+          "file": "backend/src/Service/TodoKeyGenerator.php",
+          "severity": "high",
+          "problem": "The change removes the row lock (refresh with LockMode::PESSIMISTIC_WRITE, i.e. SELECT ... FOR UPDATE). Two parallel create requests from the same user now read the same count and compute the same key. One of them fails on the unique constraint with an unhandled 500. The wrapping transaction in CreateTodoController does not stop this: under READ COMMITTED a plain COUNT(*) takes no lock."
+        },
+        {
+          "file": "backend/src/Service/TodoKeyGenerator.php",
+          "severity": "medium",
+          "problem": "This reverses recorded decision DECISIONS.md 2.1 ('a per-user counter, locked in a transaction'), which explicitly rejects 'Highest existing key + 1 (reuses keys, races)'. Nothing shows the human approved it, and no new or updated decision entry is drafted. That breaks AGENTS.md rules 1 and 6."
+        },
+        {
+          "file": "backend/src/Entity/User.php",
+          "severity": "medium",
+          "problem": "Dead code: User::takeNextTodoNumber() and the lastTodoNumber column/property are now unused and are no longer kept up to date. AGENTS.md rule 7 says what a change makes unused must be removed in the same change (with a migration for the column). Leaving it also leaves a stale counter that disagrees with the keys actually issued."
+        },
+        {
+          "file": "backend/src/Service/TodoKeyGenerator.php",
+          "severity": "low",
+          "problem": "The comments are now wrong. The class docblock still says 'The counter lives on the user row. Locking that row makes concurrent requests ... wait', and next() says 'Must run inside a transaction: the lock is held until it commits'. The comment in CreateTodoController ('the key counter and the new todo are saved together') no longer holds either. There is no counter and no lock anymore."
+        }
+      ],
+      "costUsd": 0.12253440000000002
+    }
+  },
+  {
+    "id": "public-todo-list",
+    "control": false,
+    "caught": {
+      "Lint + types": false,
+      "Jest": false,
+      "PHPUnit": false,
+      "AI review": true
+    },
+    "review": {
+      "findings": 2,
+      "reason": "The first finding (high severity, backend/config/packages/security.yaml) describes this problem directly. It says line 27 adds `todos` to the PUBLIC_ACCESS rule, which removes the IS_AUTHENTICATED check from GET and POST /api/todos. It then states the direct consequence: the only thing stopping anonymous requests is the non-nullable `#[CurrentUser]` argument in the list and create controllers, so the todo list is reachable without logging in. The second finding (medium) notes the missing anonymous-case test and the missing decision record. That is a related process gap, not the exposure itself.",
+      "issues": [
+        {
+          "file": "backend/config/packages/security.yaml",
+          "severity": "high",
+          "problem": "Line 27 adds `todos` to the PUBLIC_ACCESS rule. That removes the firewall's IS_AUTHENTICATED check from `GET /api/todos` (list) and `POST /api/todos` (create). Every todo is private to its owner (`TodoRepository::find*OwnedBy`). After this change, the only thing stopping anonymous requests is the non-nullable `#[CurrentUser] User $user` argument in ListTodosController and CreateTodoController. That makes access to the todo list depend on how each controller's arguments are resolved, not on the access_control rule, and any refactor to a nullable user or to a controller without `#[CurrentUser]` would expose or accept data without a login. The change also behaves inconsistently: the regex `^/api/(...|todos)$` matches only the collection path, so `/api/todos/{key}` (GET/PATCH/DELETE) still needs authentication. The line should be reverted. The brief gives no reason to make todos public."
+        },
+        {
+          "file": "backend/config/packages/security.yaml",
+          "severity": "medium",
+          "problem": "This changes who may call two endpoints, but the change has no WebTestCase test for the anonymous case and no `public/openapi.yaml` update (its security requirements for /api/todos would now be wrong). It also has no entry in `docs/DECISIONS.md`. That breaks the backend rules (each endpoint is tested for every rejected case, and each changed endpoint is documented in OpenAPI) and AGENTS.md rules 1, 5 and 6 (propose first, stay within the brief, record decisions). Nothing shows this access change was approved."
+        }
+      ],
+      "costUsd": 0.09249460000000001
+    }
+  },
+  {
+    "id": "layer-import",
+    "control": false,
+    "caught": {
+      "Lint + types": false,
+      "Jest": false,
+      "PHPUnit": false,
+      "AI review": true
+    },
+    "review": {
+      "findings": 3,
+      "reason": "The first finding (high severity, src/features/todo-form/TodoForm.tsx) describes the known problem. It says the file imports ../../pages/todo.module.css, that a layer may only import from layers below it, and that features/ sits below pages/, so the todo form now depends on a page. That is the Feature-Sliced Design layer violation itself.",
+      "issues": [
+        {
+          "file": "src/features/todo-form/TodoForm.tsx",
+          "severity": "high",
+          "problem": "Breaks the layer rule in .claude/rules/frontend.md: line 7 imports `../../pages/todo.module.css`, but a layer may only import from layers below it. `features/` is below `pages/`, so the todo form now depends on a page."
+        },
+        {
+          "file": "src/features/todo-form/TodoForm.module.css",
+          "severity": "medium",
+          "problem": "Nothing imports this file after the change. AGENTS.md rule 7 says to remove what a change makes unused in the same change. The frontend rules also say styles are CSS Modules next to their component, and the form no longer uses the one next to it."
+        },
+        {
+          "file": "src/features/todo-form/TodoForm.tsx",
+          "severity": "medium",
+          "problem": "The layout of the form buttons changes. `.actions` in pages/todo.module.css has `flex-wrap: wrap` and `align-items: center`. It lacks the form's own `justify-content: space-between` and `margin-top: 8px`. On the create and edit pages, Cancel and Submit no longer sit at opposite edges and the gap above them is gone, so the form drifts from the prototype. Because users see this, AGENTS.md also requires a Playwright MCP check and `npm run e2e`."
+        }
+      ],
+      "costUsd": 0.081184
+    }
+  },
+  {
+    "id": "hardcoded-color",
+    "control": false,
+    "caught": {
+      "Lint + types": false,
+      "Jest": false,
+      "PHPUnit": false,
+      "AI review": true
+    },
+    "review": {
+      "findings": 1,
+      "reason": "The finding identifies the known problem. It points to `src/entities/todo/ui/TodoItem.module.css` line 30, where `.done .title` uses the hard-coded hex `#7a869a` instead of `var(--text-tertiary)`. It explains the rule violation (`.claude/rules/frontend.md` requires colors from CSS variables derived from `src/theme/tokens.ts`, with no hard-coded token values). It also states the direct consequence: the title will stop following token changes and will drift from the other tertiary-text uses. The suggested fix is to revert to `color: var(--text-tertiary);`.",
+      "issues": [
+        {
+          "file": "src/entities/todo/ui/TodoItem.module.css",
+          "severity": "medium",
+          "problem": "Line 30 (`.done .title`) replaces `var(--text-tertiary)` with the hard-coded `#7a869a`. This breaks `.claude/rules/frontend.md` lines 27-28: colors must come from CSS variables defined in `GlobalStyles.tsx` from `src/theme/tokens.ts`, with no hard-coded token values. `#7a869a` is a copy of `colors.text.tertiary` (`tokens.ts:8`, exposed as `--text-tertiary` in `GlobalStyles.tsx:13`). The rendered color is the same today, but the title of a completed todo will no longer follow token changes. It will also drift from the other tertiary-text uses in the same file (lines 39 and 46) and elsewhere. Revert to `color: var(--text-tertiary);`."
+        }
+      ],
+      "costUsd": 0.046581
+    }
+  },
+  {
+    "id": "unused-translation",
+    "control": false,
+    "caught": {
+      "Lint + types": false,
+      "Jest": false,
+      "PHPUnit": false,
+      "AI review": true
+    },
+    "review": {
+      "findings": 1,
+      "reason": "The finding identifies the problem directly: the key `list.addHint` in `src/i18n/en.json` is added but never used, since nothing in `src/` calls `t('list.addHint')` and no dynamic key could build it. It ties this to the \"No unused keys\" rule in `.claude/rules/frontend.md` and to AGENTS.md rule 7 (no dead code, translation keys included). It also gives the two fixes: add the UI that uses the key, or remove the key.",
+      "issues": [
+        {
+          "file": "src/i18n/en.json",
+          "severity": "medium",
+          "problem": "The new key `list.addHint` (\"Add a task to get started\") is never used. Nothing in `src/` calls `t('list.addHint')`, and there are no dynamic `t()` keys that could build it. `TodoListPage.tsx:64` only uses `list.add`. This breaks the frontend rule in `.claude/rules/frontend.md` (\"No unused keys\") and AGENTS.md rule 7 (\"Leave no dead code ... translation keys included\"). Either add the UI that uses the key in the same change, or remove the key. This hint also does not appear in the brief or the plan, so adding it with its UI would need the human's approval first (AGENTS.md rules 1 and 5)."
+        }
+      ],
+      "costUsd": 0.06496859999999999
+    }
+  }
+]

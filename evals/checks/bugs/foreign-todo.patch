@@ -1,0 +1,12 @@
+diff --git a/backend/src/Repository/TodoRepository.php b/backend/src/Repository/TodoRepository.php
+index 97973cc..d87866f 100644
+--- a/backend/src/Repository/TodoRepository.php
++++ b/backend/src/Repository/TodoRepository.php
+@@ -31,6 +31,6 @@ final class TodoRepository extends ServiceEntityRepository
+ 
+     public function findOneOwnedBy(User $owner, string $key): ?Todo
+     {
+-        return $this->findOneBy(['owner' => $owner, 'key' => $key]);
++        return $this->findOneBy(['key' => $key]);
+     }
+ }

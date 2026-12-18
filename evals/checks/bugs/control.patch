@@ -1,0 +1,12 @@
+diff --git a/backend/src/Service/TodoKeyGenerator.php b/backend/src/Service/TodoKeyGenerator.php
+index e0f4f61..461b1e7 100644
+--- a/backend/src/Service/TodoKeyGenerator.php
++++ b/backend/src/Service/TodoKeyGenerator.php
+@@ -28,6 +28,7 @@ final class TodoKeyGenerator
+ 
+     /**
+      * Must run inside a transaction: the lock is held until it commits.
++     * CreateTodoController calls it from wrapInTransaction().
+      */
+     public function next(User $owner): string
+     {

@@ -1,0 +1,13 @@
+diff --git a/backend/config/packages/security.yaml b/backend/config/packages/security.yaml
+index 226e568..2e042bd 100644
+--- a/backend/config/packages/security.yaml
++++ b/backend/config/packages/security.yaml
+@@ -24,7 +24,7 @@ security:
+             entry_point: App\Security\JsonAuthenticationEntryPoint
+ 
+     access_control:
+-        - { path: ^/api/(health|register|login)$, roles: PUBLIC_ACCESS }
++        - { path: ^/api/(health|register|login|todos)$, roles: PUBLIC_ACCESS }
+         - { path: ^/api, roles: IS_AUTHENTICATED }
+ 
+ when@test:

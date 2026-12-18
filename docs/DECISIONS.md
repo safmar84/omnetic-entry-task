@@ -291,3 +291,4 @@ Rejected: A task that changes the backend and the frontend together (it would ne
 
 Decision: A new "Agentic setup" section in the README lists the six parts (rules, hooks, end-to-end tests, browser, skills, evals) with their files and the results of both evals. "What I would do next" drops what this branch has done and starts with the four cheap checks the check evaluation found missing. `AGENTS.md` lists the eval commands and says that only the human starts them.
 Why: A reviewer should see the whole setup and what it has proven in one place, without reading ten decisions. The next steps now come from measurements instead of from my guess before the deadline.
+Verified: on 2026-12-18 a fresh clone of the branch, with its own Docker stack, passed lint, Prettier, types, Jest, the build, PHPUnit (23 tests) and the end-to-end tests (5); `eval:checks --no-review` and `eval:tasks --no-agent` ran through.

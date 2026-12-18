@@ -71,7 +71,7 @@ rest on this project, so every part can be shown working on code the reviewers k
   - Agent task eval: a few small tasks run without supervision (`claude -p` in a clean worktree),
     scored by a script, run before and after the skills.
   - Done when: both evals run with one command each and their results are recorded.
-- [ ] **11. Wrap-up**
+- [x] **11. Wrap-up**
   - `AGENTS.md`, `README.md` and the decision log describe the setup; "What I would do next" is
     updated.
   - Done when: a clean clone of the branch passes all checks and the evals run.

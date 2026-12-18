@@ -41,6 +41,7 @@ A full-stack todo app built as the Omnetic entry task. The brief is the "Origina
 - `npm run typecheck` - TypeScript check, no emit
 - `npm run build` - production build
 - `npm run e2e` - end-to-end tests in Chromium (Playwright); needs the backend running, starts the dev server itself
+- `npm run eval:checks`, `npm run eval:tasks` - evals of this setup (`evals/README.md`); they call Claude Code and cost money, so only the human starts them
 
 Backend (from the repository root):
 

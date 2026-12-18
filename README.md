@@ -70,22 +70,42 @@ The OpenAPI schema is in [backend/public/openapi.yaml](./backend/public/openapi.
 running it is also served at http://localhost:8000/openapi.yaml (paste the URL into
 https://editor.swagger.io to browse it).
 
+## Agentic setup
+
+How an AI coding agent works on this project, built on the `agentic-setup` branch (decisions 4.1
+and 5.1 to 10.2). Each part closes a gap the one before it left open.
+
+| Part             | Where                                                 | What it does                                                                          |
+| ---------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Rules            | `AGENTS.md`, `.claude/rules/`                         | working rules and the decided conventions, scoped to `src/` and `backend/`            |
+| Hooks            | `.claude/settings.json`, `.claude/hooks/`             | check every edited file at once, and the changed parts before the agent finishes      |
+| End-to-end tests | `e2e/`, `npm run e2e`                                 | the main flows in Chromium against the real backend                                   |
+| Browser          | `.mcp.json`                                           | Playwright MCP, so the agent can look at a UI change itself                           |
+| Skills           | `.claude/skills/`                                     | `add-endpoint`, `add-feature-slice`, and `decision-record`, which only the human runs |
+| Evals            | `evals/`, `npm run eval:checks`, `npm run eval:tasks` | which checks catch planted bugs; whether the skills help on real tasks                |
+
+Results are in [evals/results](./evals/results). Of six planted bugs, the tests catch the two that
+lose or expose data; nothing automatic catches the other four (a public todo list and three broken
+frontend rules). An AI review catches all six and stays quiet on a harmless change. On two small
+tasks the agent passed hidden acceptance tests with and without the project skills, so these tasks
+show no benefit of the skills yet.
+
 ## What I would do next
 
 The deadline left about 90 minutes for everything after the Docker setup, so I built what the brief
-requires and cut the rest. In order of value:
+requires and cut the rest. The `agentic-setup` branch has since added the end-to-end tests, the
+agent skills and the check evaluation. In order of value:
 
-1. **Check evaluation:** plant typical bugs (another user's todo visible, a reused key, a missing
-   auth check, a broken layer import) and measure which of them the tests and an AI review catch.
-2. **End-to-end tests in the repository:** the Playwright flow I ran before submitting (see
-   decision 3.4) as a committed test.
-3. **Concurrency test** for todo keys: many parallel creates must give unique keys. The row lock
+1. **Cheap checks for what only the review caught** (`evals/results`): an ESLint rule for the
+   frontend layers, a check for hard-coded colors, a check for unused translation keys, and a test
+   that every protected route answers 401 without a session.
+2. **Concurrency test** for todo keys: many parallel creates must give unique keys. The row lock
    is in place; the test is not.
-4. **Static analysis:** PHPStan for the backend, and ESLint rules that enforce the frontend layers.
+3. **Static analysis:** PHPStan for the backend.
+4. **Evals that say more:** harder tasks that separate the variants, several runs per variant, and
+   a scheduled run, so a change to the rules or skills is measured instead of guessed.
 5. **UX:** undo after delete, optimistic updates, a demo account with sample data.
-6. **Agent skills** for repeated work: adding an endpoint, adding a feature slice, comparing a
-   screen with the prototype.
-7. **Text contrast:** the grey text from the design (`#7A869A`) is below WCAG AA; agree a darker
+6. **Text contrast:** the grey text from the design (`#7A869A`) is below WCAG AA; agree a darker
    shade with design (see decision 3.7).
 
 ## Project documents
@@ -93,6 +113,7 @@ requires and cut the rest. In order of value:
 - [docs/PLAN.md](./docs/PLAN.md) - steps and their completion criteria
 - [docs/DECISIONS.md](./docs/DECISIONS.md) - why the project looks the way it does
 - [AGENTS.md](./AGENTS.md) - instructions for AI coding agents
+- [evals/README.md](./evals/README.md) - how the evals work and how to run them
 - [prototype/index.html](./prototype/index.html) - the target UI, open it in a browser
 
 ---
